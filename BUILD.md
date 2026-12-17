@@ -6,6 +6,8 @@
 
 Other ways to set the game path: https://kspbuildtools.readthedocs.io/en/stable/msbuild/ksp-install.html
 
+Debug builds can be hot reloaded in game with [HotReloadKSP](https://github.com/Phantomical/HotReloadKSP).
+
 # Releasing LazyPainter
 
 1. Follow steps 1 and 2 from above.

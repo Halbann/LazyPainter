@@ -17,6 +17,10 @@
 		<KSPBT_ModPluginFolder>Plugins</KSPBT_ModPluginFolder>
 		<KSPBT_GenerateDependencyAttributes>false</KSPBT_GenerateDependencyAttributes>
 	</PropertyGroup>
+	<!-- Debug builds can be hot reloaded in game with HotReloadKSP. -->
+	<ItemGroup Condition="'$(Configuration)' == 'Debug'">
+		<AssemblyMetadata Include="HotReload" Value="true" />
+	</ItemGroup>
 	<!-- Publicizer -->
 	<ItemGroup>
 		<Publicize Include="Assembly-CSharp" />

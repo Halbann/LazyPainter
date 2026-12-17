@@ -35,6 +35,7 @@ public class LazyPainter : MonoBehaviour
     public static bool yieldOnLoad = true;
     public Part currentSetupPart;
     private Coroutine setupRoutine;
+    private bool openOnStart = false;
 
     private float previousTimescale = 1f;
     private Vector3 previousRbVelocity;
@@ -83,6 +84,7 @@ public class LazyPainter : MonoBehaviour
             return;
         }
 
+        GlobalSettings.Load();
         imgui = LazyPainterIMGUI.Create(this);
 
         if (!PresetColor.getGroupList().Exists(x => x.name == "Custom"))
@@ -95,6 +97,9 @@ public class LazyPainter : MonoBehaviour
             || !TexturesUnlimitedLoader.loadedTextureSets.Any(s => s.Value.supportsRecoloring);
 
         CheckForTexturesUnlimited();
+
+        if (openOnStart)
+            StartCoroutine(OpenNextFrame());
     }
 
     private void CheckForTexturesUnlimited()
@@ -213,15 +218,14 @@ public class LazyPainter : MonoBehaviour
             currentSetupPart = part;
             RecolourablePart recolour = RecolourablePart.Create(part);
 
+            if (recolour != null)
+                allRecolourables.Add(part, recolour);
+
             count++;
             setupProgress = (float)count / total;
+
             if (yieldOnLoad)
                 yield return null;
-
-            if (recolour == null)
-                continue;
-
-            allRecolourables.Add(part, recolour);
         }
 
         allSections = new HashSet<RecolourableSection>(allRecolourables.Values.Sum(p => p.sections.Length));
@@ -232,7 +236,8 @@ public class LazyPainter : MonoBehaviour
 
     public void Cleanup()
     {
-        if (!Ready || PartsList == null)
+        bool settingUp = setupRoutine != default;
+        if ((!Ready && !settingUp) || PartsList == null)
             return;
 
         Highlighter.HighlighterLimit = userHighlighterLimit;
@@ -309,6 +314,36 @@ public class LazyPainter : MonoBehaviour
         //    }
 
         previousRbVelocity = FlightGlobals.ActiveVessel.rb_velocity;
+    }
+
+    #endregion
+
+    #region Hot Reload
+
+    private static void OnHotLoad()
+    {
+        if (!HighLogic.LoadedSceneIsFlight && !HighLogic.LoadedSceneIsEditor)
+            return;
+
+        LazyPainter lazyPainter = new GameObject(nameof(LazyPainter)).AddComponent<LazyPainter>();
+        lazyPainter.openOnStart = InputLockManager.GetControlLock("LazyPainterLock") != ControlTypes.None;
+    }
+
+    private void OnBeforeHotReload()
+    {
+        RecolourablePart[] recolourables = [.. allRecolourables.Values];
+        DestroyImmediate(imgui);
+
+        foreach (RecolourablePart recolourable in recolourables)
+            DestroyImmediate(recolourable);
+
+        DestroyImmediate(gameObject);
+    }
+
+    private IEnumerator OpenNextFrame()
+    {
+        yield return null;
+        imgui.Open();
     }
 
     #endregion
