@@ -46,6 +46,31 @@ public partial class IMGUI
         }
     }
 
+    private bool WarningSection()
+    {
+        if (LazyPainter.noRecolourableTextureSetsDetected)
+        {
+            Warn("<b><color=red>Warning</color>: No recolourable texture sets loaded." +
+                "\nYou should probably download the Stock set from Textures Unlimited Recolour Depot.</b>");
+            DownloadButton("Textures Unlimited Recolour Depot", @"https://forum.kerbalspaceprogram.com/topic/174188-112x-textures-unlimited-recolour-depot/");
+        }
+
+        if (!TexturesUnlimited.loaded)
+        {
+            Warn("<b><color=red>Warning</color>: Textures Unlimited isn't loaded." +
+                "\nHow are you even seeing this?</b>");
+            DownloadButton("KSPModStewards/TexturesUnlimited", @"https://github.com/KSPModStewards/TexturesUnlimited/releases");
+        }
+        else if (!TexturesUnlimited.correctVersion)
+        {
+            Warn("<b><color=red>Warning</color>: Outdated version of Textures Unlimited." +
+                "\nPlease download the latest version from KSPModStewards or via CKAN.</b>");
+            DownloadButton("KSPModStewards/TexturesUnlimited", @"https://github.com/KSPModStewards/TexturesUnlimited/releases");
+        }
+
+        return LazyPainter.noRecolourableTextureSetsDetected || !TexturesUnlimited.loaded || !TexturesUnlimited.correctVersion;
+    }
+
     private void Warn(string warningString)
     {
         GUILayout.BeginHorizontal();

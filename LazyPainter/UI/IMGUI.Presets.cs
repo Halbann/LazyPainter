@@ -19,19 +19,21 @@ public partial class IMGUI
     private bool deleteForm = false;
     private string deleteTitle;
 
-    private void StepPresetGroup(int step)
+    private void PresetSection(ref bool update, ref ModalColour editingColour)
     {
-        List<RecoloringDataPresetGroup> groups = PresetColor.getGroupList();
-        int index = groups.FindIndex(g => g.name == groupName) + step;
-        groupName.value = groups[(index + groups.Count) % groups.Count].name;
+        GUILayout.BeginHorizontal();
+        PresetGroupControl();
+        SavePresetControl();
+        GUILayout.EndHorizontal();
+
+        PresetList(ref update, ref editingColour);
+
+        if (deleteForm)
+            DeletePresetForm();
     }
 
-    private void DrawPresetSection(ref bool update, ref ModalColour editingColour)
+    private void PresetGroupControl()
     {
-        // Group selection.
-
-        GUILayout.BeginHorizontal();
-
         if (GUILayout.Button("<", GUILayout.Width(20)))
             StepPresetGroup(-1);
 
@@ -39,9 +41,17 @@ public partial class IMGUI
 
         if (GUILayout.Button(">", GUILayout.Width(20)))
             StepPresetGroup(1);
+    }
 
-        // Saving.
+    private void StepPresetGroup(int step)
+    {
+        List<RecoloringDataPresetGroup> groups = PresetColor.getGroupList();
+        int index = groups.FindIndex(g => g.name == groupName) + step;
+        groupName.value = groups[(index + groups.Count) % groups.Count].name;
+    }
 
+    private void SavePresetControl()
+    {
         if (groupName == "Custom")
         {
             float width = windowWidth - 190 - presetTextFieldWidthConstant;
@@ -57,17 +67,14 @@ public partial class IMGUI
             Presets.SaveColour(presetSaveString, lp.ExportColourPreset());
 
         GUI.enabled = true;
-        GUILayout.EndHorizontal();
+    }
 
-        // Preset colours.
-
-        GUILayout.BeginVertical(boxStyle);
-
-        presetColorScrollPos = GUILayout.BeginScrollView(presetColorScrollPos, false, true, GUILayout.Height(200f));
-        Color old = GUI.color;
-        Color guiColor;
+    private void PresetList(ref bool update, ref ModalColour editingColour)
+    {
         List<RecoloringDataPreset> presetColors = PresetColor.getColorList(groupName);
 
+        GUILayout.BeginVertical(boxStyle);
+        presetColorScrollPos = GUILayout.BeginScrollView(presetColorScrollPos, false, true, GUILayout.Height(200f));
         GUILayout.BeginHorizontal();
 
         int len = presetColors.Count;
@@ -80,60 +87,64 @@ public partial class IMGUI
             }
 
             if (GUILayout.Button(Truncate(presetColors[i].title, 18), nonWrappingLabelStyle, GUILayout.Width(112)))
-            {
-                if (Input.GetMouseButtonUp(1) && groupName == "Custom")
-                {
-                    deleteForm = true;
-                    deleteIndex = i;
-                    deleteTitle = presetColors[i].title;
-                }
-                //else if (Input.GetKey(KeyCode.LeftAlt) && groupName == "Custom")
-                //{
-                //}
-                else
-                {
-                    lp.EnableRecolouring(true, false);
+                ClickPreset(presetColors[i], i, ref update, ref editingColour);
 
-                    if (groupName == "Custom")
-                        presetSaveString = presetColors[i].title;
-
-                    editingColour = presetColors[i].getRecoloringData();
-                    update = true;
-                }
-            }
-
-            guiColor = presetColors[i].color;
-            guiColor.a = 1f;
-            GUI.color = guiColor;
-            GUILayout.Box("■", squareButtonStyle, GUILayout.Width(20), GUILayout.Height(20));
-            GUI.color = old;
+            PresetSwatch(presetColors[i].color);
         }
 
         GUILayout.EndHorizontal();
         GUILayout.EndScrollView();
-        GUI.color = old;
         GUILayout.EndVertical();
+    }
 
-        if (deleteForm)
+    private void ClickPreset(RecoloringDataPreset preset, int index, ref bool update, ref ModalColour editingColour)
+    {
+        if (Input.GetMouseButtonUp(1) && groupName == "Custom")
         {
-            GUILayout.BeginHorizontal();
-            GUILayout.FlexibleSpace();
-            GUILayout.Label($"Delete the preset '{deleteTitle}'?");
-            GUILayout.FlexibleSpace();
-            GUILayout.EndHorizontal();
-
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Yes"))
-            {
-                Presets.DeletePreset(deleteIndex);
-                deleteForm = false;
-            }
-            if (GUILayout.Button("No"))
-            {
-                deleteForm = false;
-            }
-            GUILayout.EndHorizontal();
+            deleteForm = true;
+            deleteIndex = index;
+            deleteTitle = preset.title;
+            return;
         }
+
+        lp.EnableRecolouring(true, false);
+
+        if (groupName == "Custom")
+            presetSaveString = preset.title;
+
+        editingColour = preset.getRecoloringData();
+        update = true;
+    }
+
+    private void PresetSwatch(Color colour)
+    {
+        Color old = GUI.color;
+        colour.a = 1f;
+        GUI.color = colour;
+        GUILayout.Box("■", squareButtonStyle, GUILayout.Width(20), GUILayout.Height(20));
+        GUI.color = old;
+    }
+
+    private void DeletePresetForm()
+    {
+        GUILayout.BeginHorizontal();
+        GUILayout.FlexibleSpace();
+        GUILayout.Label($"Delete the preset '{deleteTitle}'?");
+        GUILayout.FlexibleSpace();
+        GUILayout.EndHorizontal();
+
+        GUILayout.BeginHorizontal();
+
+        if (GUILayout.Button("Yes"))
+        {
+            Presets.DeletePreset(deleteIndex);
+            deleteForm = false;
+        }
+
+        if (GUILayout.Button("No"))
+            deleteForm = false;
+
+        GUILayout.EndHorizontal();
     }
 
     public static string Truncate(string text, int max)

@@ -1,6 +1,5 @@
 using KSPShaderTools;
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace LazyPainter.UI;
@@ -30,30 +29,57 @@ public partial class IMGUI
 
     private void MainSection()
     {
-        // Selection count.
+        SelectionCount();
+        PaintButtons();
 
-        GUILayout.BeginHorizontal();
-        GUILayout.FlexibleSpace();
-        int partsCount = lp.selection.Count;
-        switch (partsCount)
+        GUILayout.BeginVertical(boxStyle);
+        ColourSlots();
+
+        bool update = false;
+        ModalColour editingColour = LazyPainter.colourData.value[LazyPainter.editingColour];
+
+        ColourModes();
+        ColourSliders(ref editingColour, ref update);
+        Divider();
+        MaterialSliders(ref editingColour, ref update);
+        Divider();
+
+        showPresetColours.value = GUILayout.Toggle(showPresetColours, "Colour Presets", buttonStyle);
+        if (showPresetColours)
+            PresetSection(ref update, ref editingColour);
+
+        LazyPainter.colourData.value[LazyPainter.editingColour] = editingColour;
+
+        if (update)
         {
-            case 0:
-                GUILayout.Label("Nothing selected.", boxStyle);
-                break;
-            case 1:
-                GUILayout.Label("1 section selected.", boxStyle);
-                break;
-            default:
-                GUILayout.Label(partsCount + " sections selected.", boxStyle);
-                break;
+            UpdateColourBoxes();
+            lp.ApplyRecolouring();
         }
 
+        GUILayout.EndVertical();
+    }
+
+    private void SelectionCount()
+    {
+        GUILayout.BeginHorizontal();
+        GUILayout.FlexibleSpace();
+
+        string text = lp.selection.Count switch
+        {
+            0 => "Nothing selected.",
+            1 => "1 section selected.",
+            int count => $"{count} sections selected."
+        };
+
+        GUILayout.Label(text, boxStyle);
         GUILayout.FlexibleSpace();
         GUILayout.EndHorizontal();
+    }
 
-        // Stock/Paint button section.
-
+    private void PaintButtons()
+    {
         GUILayout.BeginHorizontal();
+
         if (GUILayout.Button("Stock"))
             lp.EnableRecolouring(false);
 
@@ -61,30 +87,16 @@ public partial class IMGUI
             lp.EnableRecolouring(true);
 
         GUILayout.EndHorizontal();
+    }
 
-        // Colour slots.
-
-        GUILayout.BeginVertical(boxStyle);
-
+    private void ColourSlots()
+    {
         int oldEditingColour = LazyPainter.editingColour;
         string[] disabledStrings = ["", "", ""];
         LazyPainter.editingColour.value = GUILayout.SelectionGrid(LazyPainter.editingColour, disabledStrings, 3, GUILayout.Height(50));
 
         if (GUI.changed && LazyPainter.editingColour != 0)
-        {
-            if (Input.GetMouseButtonUp(1))
-            {
-                LazyPainter.selectionState.value[LazyPainter.editingColour] = !LazyPainter.selectionState.value[LazyPainter.editingColour];
-                LazyPainter.editingColour.value = LazyPainter.editingColour == oldEditingColour ? 0 : oldEditingColour;
-            }
-            else if (!LazyPainter.selectionState.value[LazyPainter.editingColour])
-            {
-                LazyPainter.selectionState.value[LazyPainter.editingColour] = true;
-            }
-
-            UpdateColourBoxes();
-            lp.ApplyRecolouring();
-        }
+            ClickColourSlot(oldEditingColour);
 
         int colourHeight = 39;
         int horizontalOffset = 20;
@@ -95,21 +107,39 @@ public partial class IMGUI
             Rect rect = new (horizontalOffset + (i * (colourSlotSpacing + colourSlotWidth)), verticalOffset, colourSlotWidth, colourHeight);
             GUI.DrawTexture(rect, colourTextures[i], ScaleMode.StretchToFill, true);
         }
+    }
 
-        // Colour slider section.
+    private void ClickColourSlot(int oldEditingColour)
+    {
+        bool[] enabled = LazyPainter.selectionState.value;
+        int slot = LazyPainter.editingColour;
 
-        bool update = false;
+        if (Input.GetMouseButtonUp(1))
+        {
+            enabled[slot] = !enabled[slot];
+            LazyPainter.editingColour.value = slot == oldEditingColour ? 0 : oldEditingColour;
+        }
+        else
+            enabled[slot] = true;
 
+        UpdateColourBoxes();
+        lp.ApplyRecolouring();
+    }
+
+    private void ColourModes()
+    {
         GUILayout.BeginHorizontal();
         GUILayout.FlexibleSpace();
         colourMode.value = (ColourMode)GUILayout.SelectionGrid((int)colourMode.value, colourModes, colourModes.Length);
         GUILayout.FlexibleSpace();
         GUILayout.EndHorizontal();
+        GUILayout.Space(10);
+    }
 
-        ModalColour editingColour = LazyPainter.colourData.value[LazyPainter.editingColour];
+    private void ColourSliders(ref ModalColour editingColour, ref bool update)
+    {
         float scalar = display255 ? 255 : 1;
 
-        GUILayout.Space(10);
         switch (colourMode.value)
         {
             case ColourMode.HSV:
@@ -130,36 +160,21 @@ public partial class IMGUI
                 HexInput(ref editingColour, ref update);
                 break;
         }
+    }
 
-        // Material slider section.
-
-        GUI.color = Color.grey;
-        GUILayout.Label("-------------");
-        GUI.color = Color.white;
-
+    private void MaterialSliders(ref ModalColour editingColour, ref bool update)
+    {
+        float scalar = display255 ? 255 : 1;
         SliderSetting("Specular", ref editingColour.specular, 0, 1f, ref update, scalar);
         SliderSetting("Metallic", ref editingColour.metallic, 0, 1f, ref update, scalar);
         SliderSetting("Detail", ref editingColour.detail, 0, 5f, ref update, display255 ? 100 : 1);
+    }
 
+    private void Divider()
+    {
         GUI.color = Color.grey;
         GUILayout.Label("-------------");
         GUI.color = Color.white;
-
-        // Colour preset section.
-
-        showPresetColours.value = GUILayout.Toggle(showPresetColours, "Colour Presets", buttonStyle);
-        if (showPresetColours)
-            DrawPresetSection(ref update, ref editingColour);
-
-        LazyPainter.colourData.value[LazyPainter.editingColour] = editingColour;
-
-        if (update)
-        {
-            UpdateColourBoxes();
-            lp.ApplyRecolouring();
-        }
-
-        GUILayout.EndVertical();
     }
 
     private void SliderSetting(string name, ref float setting, float min, float max, ref bool update, float scalar = 1)
@@ -186,76 +201,83 @@ public partial class IMGUI
         GUILayout.EndHorizontal();
     }
 
+    #region Hex
+
     private void HexInput(ref ModalColour editingColour, ref bool update)
     {
-        string hex = editingColour.Hex;
-        string oldHex = hex;
+        string oldHex = editingColour.Hex;
 
-        // Find match.
+        if (oldHex != hexLookupLast)
+            FindHexMatch(oldHex, editingColour.hexValid);
 
-        if (hex != hexLookupLast)
+        bool applyMatch = HexInfo();
+        if (applyMatch)
         {
-            hexLookupMatched = false;
-
-            if (!string.IsNullOrWhiteSpace(hex) && !editingColour.hexValid && hex[0] != '#')
-            {
-                int matchCount = 0;
-                RecoloringDataPreset lookupMatch = default;
-                foreach (var match in PresetColor.getColorList())
-                {
-                    if (match.title.IndexOf(hex, StringComparison.OrdinalIgnoreCase) == 0)
-                    {
-                        if (++matchCount > 1) break;
-                        lookupMatch = match;
-                    }
-                }
-
-                hexLookupLast = hex;
-
-                if (matchCount == 1)
-                {
-                    hexLookupMatch = lookupMatch;
-                    hexLookupMatched = true;
-                }
-            }
+            lp.EnableRecolouring(true, false);
+            editingColour = hexLookupMatch.getRecoloringData();
+            update = true;
         }
 
-        // Display info.
+        string hex = applyMatch ? "#" + ColorUtility.ToHtmlStringRGB(hexLookupMatch.color) : oldHex;
+        hex = HexField(hex, editingColour.hexValid, moveCursorToEnd: applyMatch);
 
-        bool applyMatch = false;
-        if (hexLookupMatched)
+        if (!update)
         {
-            CenteredLabel($"<color=#cccccc>Press enter for <b>{hexLookupMatch.title}</b>.</color>", centeredLabelHeightConstant);
+            editingColour.Hex = hex;
 
-            if (Event.current.Equals(Event.KeyboardEvent("return")))
-            {
-                lp.EnableRecolouring(true, false);
-
-                hex = "#" + ColorUtility.ToHtmlStringRGB(hexLookupMatch.color);
-                editingColour = hexLookupMatch.getRecoloringData();
+            if (hex != oldHex && editingColour.hexValid)
                 update = true;
-                applyMatch = true;
-            }
         }
-        else
+    }
+
+    private void FindHexMatch(string hex, bool hexValid)
+    {
+        hexLookupMatched = false;
+
+        if (string.IsNullOrWhiteSpace(hex) || hexValid || hex[0] == '#')
+            return;
+
+        hexLookupLast = hex;
+        int matchCount = 0;
+
+        foreach (RecoloringDataPreset preset in PresetColor.getColorList())
+        {
+            if (preset.title.IndexOf(hex, StringComparison.OrdinalIgnoreCase) != 0)
+                continue;
+
+            if (++matchCount > 1)
+                return;
+
+            hexLookupMatch = preset;
+        }
+
+        hexLookupMatched = matchCount == 1;
+    }
+
+    private bool HexInfo()
+    {
+        if (!hexLookupMatched)
         {
             CenteredLabel($"<color=#b3b3b3>Enter a valid hex code or begin typing\nthe name of a colour preset.</color>", centeredLabelHeightConstant);
+            return false;
         }
 
-        // Display text field.
+        CenteredLabel($"<color=#cccccc>Press enter for <b>{hexLookupMatch.title}</b>.</color>", centeredLabelHeightConstant);
 
+        return Event.current.Equals(Event.KeyboardEvent("return"));
+    }
+
+    private string HexField(string hex, bool hexValid, bool moveCursorToEnd)
+    {
         GUILayout.BeginHorizontal();
         GUILayout.FlexibleSpace();
 
-        if (!editingColour.hexValid)
+        if (!hexValid)
             GUI.color = Color.red;
 
-        Color oldGUIColour = GUI.color;
-
         hex = GUILayout.TextField(hex, textBoxStyle, GUILayout.MinWidth(70));
-        GUI.color = oldGUIColour;
 
-        if (applyMatch) 
+        if (moveCursorToEnd)
             try
             {
                 TextEditor editor = (TextEditor)GUIUtility.GetStateObject(typeof(TextEditor), GUIUtility.keyboardControl);
@@ -267,14 +289,8 @@ public partial class IMGUI
         GUILayout.FlexibleSpace();
         GUILayout.EndHorizontal();
 
-        // Update hex.
-
-        if (!update)
-        {
-            editingColour.Hex = hex;
-
-            if (hex != oldHex && editingColour.hexValid)
-                update = true;
-        }
+        return hex;
     }
+
+    #endregion
 }

@@ -169,77 +169,20 @@ public partial class IMGUI : MonoBehaviour
 
     private void FillWindow(int windowID)
     {
-        // Scroll lock when hovering over the window.
-
-        bool lockedScroll = false;
-        if (windowRect.Contains(new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y)))
-        {
-            lockedScroll = true;
-            scrollLock = true;
-            InputLockManager.SetControlLock(ControlTypes.CAMERACONTROLS, "LazyPainterScrollLock");
-        }
-
-        // Close button.
-        if (GUI.Button(new Rect(windowRect.width - 18, 2, 16, 16), "x", topButtonStyle))
-            Close();
-
-        // Style initialisation.
         if (boxStyle == null)
             InitStyles();
 
-        // Settings button.
-        if (GUI.Button(new Rect(windowRect.width - (18 * 2), 2, 16, 16), "s", topButtonStyle))
-        {
-            showSettings = !showSettings;
-            showHelp = false;
-        }
+        LockScroll(MouseOverUI());
+        TitleBarButtons();
 
-        // Help button.
-        if (GUI.Button(new Rect(windowRect.width - (18 * 3), 2, 16, 16), "i", questionStyle))
-        {
-            showHelp = !showHelp;
-            showSettings = false;
-        }
-
-        // Main section or loading screen.
-        if (lp.Ready)
-        {
-            bool noWarnings = true;
-
-            if (LazyPainter.noRecolourableTextureSetsDetected)
-            {
-                noWarnings = false;
-                Warn("<b><color=red>Warning</color>: No recolourable texture sets loaded." +
-                $"\nYou should probably download the Stock set from Textures Unlimited Recolour Depot.</b>");
-                DownloadButton("Textures Unlimited Recolour Depot", @"https://forum.kerbalspaceprogram.com/topic/174188-112x-textures-unlimited-recolour-depot/");
-            }
-
-            if (!TexturesUnlimited.loaded)
-            {
-                noWarnings = false;
-                Warn("<b><color=red>Warning</color>: Textures Unlimited isn't loaded." +
-                $"\nHow are you even seeing this?</b>");
-                DownloadButton("KSPModStewards/TexturesUnlimited", @"https://github.com/KSPModStewards/TexturesUnlimited/releases");
-            }
-            else if (!TexturesUnlimited.correctVersion)
-            {
-                noWarnings = false;
-                Warn("<b><color=red>Warning</color>: Outdated version of Textures Unlimited." +
-                $"\nPlease download the latest version from KSPModStewards or via CKAN.</b>");
-                DownloadButton("KSPModStewards/TexturesUnlimited", @"https://github.com/KSPModStewards/TexturesUnlimited/releases");
-            }
-
-            if (noWarnings)
-                MainSection();
-        }
-        else
+        if (!lp.Ready)
             LoadingScreen();
+        else if (!WarningSection())
+            MainSection();
 
-        // Help section.
         if (showHelp)
             HelpSection();
 
-        // Settings.
         if (showSettings)
             SettingsSection();
 
@@ -250,12 +193,34 @@ public partial class IMGUI : MonoBehaviour
         if (showDebug && lp.selection.Count > 0)
             DebugSection();
 
-        // End window and release scroll lock.
         GUI.DragWindow(new Rect(0, 0, 10000, 500));
+    }
 
-        if (!lockedScroll && scrollLock)
-        {
+    private void LockScroll(bool locked)
+    {
+        if (locked)
+            InputLockManager.SetControlLock(ControlTypes.CAMERACONTROLS, "LazyPainterScrollLock");
+        else if (scrollLock)
             InputLockManager.RemoveControlLock("LazyPainterScrollLock");
+
+        scrollLock = locked;
+    }
+
+    private void TitleBarButtons()
+    {
+        if (GUI.Button(new Rect(windowRect.width - 18, 2, 16, 16), "x", topButtonStyle))
+            Close();
+
+        if (GUI.Button(new Rect(windowRect.width - (18 * 2), 2, 16, 16), "s", topButtonStyle))
+        {
+            showSettings = !showSettings;
+            showHelp = false;
+        }
+
+        if (GUI.Button(new Rect(windowRect.width - (18 * 3), 2, 16, 16), "i", questionStyle))
+        {
+            showHelp = !showHelp;
+            showSettings = false;
         }
     }
 
