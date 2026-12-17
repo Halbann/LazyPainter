@@ -19,8 +19,8 @@ public partial class LazyPainter : MonoBehaviour
     public IMGUI imgui;
     private bool openOnStart = false;
     private float lastMouseOverVesselTime = 0;
-    public float fadeGlowDuration = 0.5f;
-    public float fadeGlowAfterSeconds = 1.0f; // How long 
+    public float fadeGlowDuration = 0.15f;
+    public float fadeGlowAfterSeconds = 0.7f; // How long 
 
     public static bool noRecolourableTextureSetsDetected = false;
 
