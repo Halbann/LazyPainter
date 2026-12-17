@@ -113,12 +113,12 @@ public class Selection
     public void ToggleMatchingName(RecolourableSection section, bool additive = false) =>
         ToggleMatching(section, s => s.code.Equals(section.code, StringComparison.OrdinalIgnoreCase), additive);
 
-    public void ToggleMatchingColour(RecolourableSection section)
+    public void ToggleMatchingColour(RecolourableSection section, bool additive = false)
     {
         bool painted = section.RecolouringEnabled;
         RecoloringData colour = PrimaryColour(section);
 
-        ToggleMatching(section, s => s.RecolouringEnabled == painted && (!painted || PrimaryColour(s).IsEqual(colour)), additive: true);
+        ToggleMatching(section, s => s.RecolouringEnabled == painted && (!painted || PrimaryColour(s).IsEqual(colour)), additive);
     }
 
     private void ToggleMatching(RecolourableSection section, Predicate<RecolourableSection> match, bool additive)

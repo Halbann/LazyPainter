@@ -2,6 +2,7 @@
 
 ### Selection
 - Added Shift + Alt click to select a part and all of its children.
+- Added Ctrl + Shift + Alt click to add sections with the same colour to the selection. Ctrl + Alt click now replaces the selection.
 - Parts that can't be recoloured now flash red when clicked.
 - Clicking on stock UI no longer selects the part behind it.
 - Fixed Alt click (copy colours) never enabling the third colour slot.

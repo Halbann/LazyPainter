@@ -75,6 +75,9 @@ public partial class LazyPainter
             case Mod.Ctrl | Mod.Alt:
                 selection.ToggleMatchingColour(section);
                 break;
+            case Mod.Ctrl | Mod.Alt | Mod.Shift:
+                selection.ToggleMatchingColour(section, additive: true);
+                break;
             case Mod.Alt:
                 Eyedropper(section);
                 break;
