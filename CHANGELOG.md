@@ -4,6 +4,7 @@
 - Added Shift + Alt click to select a part and all of its children.
 - Parts that can't be recoloured now flash red when clicked.
 - Clicking on stock UI no longer selects the part behind it.
+- Fixed Alt click (copy colours) never enabling the third colour slot.
 
 ### UI
 - Clicking a part that needs a recolour mod that you don't have installed now offers a download link.

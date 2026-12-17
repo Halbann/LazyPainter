@@ -49,7 +49,7 @@ public static class Palette
         slotEnabled.value = [
             true,
             !paint[0].IsEqual(paint[1]),
-            !paint[1].IsEqual(paint[1]) && !paint[0].IsEqual(paint[2])
+            !paint[1].IsEqual(paint[2])
         ];
     }
 }
