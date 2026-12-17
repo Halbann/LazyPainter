@@ -11,6 +11,7 @@ using KSPShaderTools;
 
 namespace LazyPainter;
 
+[Settings(category = "Colours")]
 [KSPAddon(KSPAddon.Startup.FlightAndEditor, false)]
 public class LazyPainter : MonoBehaviour
 {
@@ -18,15 +19,15 @@ public class LazyPainter : MonoBehaviour
 
     // Colour settings.
 
-    public ModalColour[] colourData =
+    public static readonly Setting<ModalColour[]> colourData = new (
     [
         new (XKCDColors.PaleGrey, 0.5f, 0, 1f),
         new (XKCDColors.GreyBlue, 0.5f, 0, 1f),
         new (XKCDColors.DarkGrey, 0.5f, 0, 1f)
-    ];
+    ]);
 
-    public bool[] selectionState = [true, false, false];
-    public int editingColour = 0;
+    public static readonly Setting<bool[]> selectionState = new ([true, false, false]);
+    public static readonly Setting<int> editingColour = new (0, new IntRange(0, 2));
 
     // Parts.
     public bool Ready { get; private set; }
@@ -46,9 +47,7 @@ public class LazyPainter : MonoBehaviour
     public float fadeGlowAfterSeconds = 1.0f; // How long 
     private float lastClickTime = 0;
 
-    public static bool noRecolourableTextureSetsDetected = (TexturesUnlimitedLoader.loadedTextureSets?.Count ?? 0) < 1
-        || !TexturesUnlimitedLoader.loadedTextureSets.Any(s => s.Value.supportsRecoloring);
-
+    public static bool noRecolourableTextureSetsDetected = false;
     public static bool texturesUnlimitedLoaded = false;
     public static bool texturesUnlimitedCorrectVersion = false;
 
@@ -88,6 +87,12 @@ public class LazyPainter : MonoBehaviour
 
         if (!PresetColor.getGroupList().Exists(x => x.name == "Custom"))
             Presets.AddCustomGroup();
+
+        if (!PresetColor.getGroupList().Exists(x => x.name == LazyPainterIMGUI.groupName))
+            LazyPainterIMGUI.groupName.Revert();
+
+        noRecolourableTextureSetsDetected = (TexturesUnlimitedLoader.loadedTextureSets?.Count ?? 0) < 1
+            || !TexturesUnlimitedLoader.loadedTextureSets.Any(s => s.Value.supportsRecoloring);
 
         CheckForTexturesUnlimited();
     }
@@ -598,11 +603,11 @@ public class LazyPainter : MonoBehaviour
 
     public void ApplyRecolouring()
     {
-        RecoloringData[] apply = new RecoloringData[colourData.Length];
-        for (int i = 0; i < colourData.Length; i++)
+        RecoloringData[] apply = new RecoloringData[colourData.value.Length];
+        for (int i = 0; i < colourData.value.Length; i++)
         {
-            int slot = selectionState[i] ? i : ((i == 2 && selectionState[1]) ? 1 : 0);
-            apply[i] = (RecoloringData)colourData[slot];
+            int slot = selectionState.value[i] ? i : ((i == 2 && selectionState.value[1]) ? 1 : 0);
+            apply[i] = (RecoloringData)colourData.value[slot];
         }
 
         foreach (RecolourableSection section in selectedSections)
@@ -618,10 +623,10 @@ public class LazyPainter : MonoBehaviour
 
         RecoloringData[] colours = switcher.getSectionColors(string.Empty);
 
-        for (int i = 0; i < colourData.Length; i++)
-            colourData[i] = colours[i];
+        for (int i = 0; i < colourData.value.Length; i++)
+            colourData.value[i] = colours[i];
 
-        selectionState = [
+        selectionState.value = [
             true,
             !colours[0].IsEqual(colours[1]),
             !colours[1].IsEqual(colours[1]) && !colours[0].IsEqual(colours[2])
@@ -642,7 +647,7 @@ public class LazyPainter : MonoBehaviour
     }
 
     public RecoloringDataPreset ExportColourPreset() =>
-        (RecoloringDataPreset)colourData[editingColour];
+        (RecoloringDataPreset)colourData.value[editingColour];
 
     public void PrintDebug()
     {

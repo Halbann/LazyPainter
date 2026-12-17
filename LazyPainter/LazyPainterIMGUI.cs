@@ -19,7 +19,8 @@ public class LazyPainterIMGUI : MonoBehaviour
     private ApplicationLauncherButton appLauncherButton;
 
     // Window.
-    private static Rect windowRect = new (Screen.width * 0.04f, Screen.height * 0.1f, 0, 0);
+    public static readonly Setting<Vector2> windowPosition = new Vector2(Screen.width * 0.04f, Screen.height * 0.1f);
+    private static Rect windowRect;
     private int windowID;
     public static int windowWidth = 340;
 
@@ -46,7 +47,7 @@ public class LazyPainterIMGUI : MonoBehaviour
     private static bool scrollLock = false;
 
     // Show/hide.
-    public static bool showPresetColours = false;
+    public static readonly Setting<bool> showPresetColours = false;
     public bool showHelp = false;
     public bool showDebug = false;
     public bool showSettings = false;
@@ -62,7 +63,7 @@ public class LazyPainterIMGUI : MonoBehaviour
         Hex = 2,
     }
 
-    private ColourMode colourMode = ColourMode.HSV;
+    public static readonly Setting<ColourMode> colourMode = ColourMode.HSV;
     private readonly string[] colourModes = ["HSV", "RGB", "Hex"];
 
     // Hex field preset lookup.
@@ -71,8 +72,7 @@ public class LazyPainterIMGUI : MonoBehaviour
     private bool hexLookupMatched = false;
 
     // Preset browser.
-    private static int groupIndex = 0;
-    private static string groupName = "FULL";
+    public static readonly Setting<string> groupName = "FULL";
     private string presetSaveString = "";
     private int deleteIndex;
     private bool deleteForm = false;
@@ -202,11 +202,12 @@ public class LazyPainterIMGUI : MonoBehaviour
     {
         // Keep window inside screen space.
         windowRect.position = new Vector2(
-            Mathf.Clamp(windowRect.position.x, 0, Screen.width - windowRect.width),
-            Mathf.Clamp(windowRect.position.y, 0, Screen.height - windowRect.height)
+            Mathf.Clamp(windowPosition.value.x, 0, Screen.width - windowRect.width),
+            Mathf.Clamp(windowPosition.value.y, 0, Screen.height - windowRect.height)
         );
 
         windowRect = GUILayout.Window(windowID, windowRect, FillWindow, windowTitle, GUILayout.Height(1), GUILayout.Width(windowWidth), GUILayout.MaxWidth(windowWidth));
+        windowPosition.value = windowRect.position;
         clickBlocker.UpdateRect(windowRect);
     }
 
@@ -235,8 +236,8 @@ public class LazyPainterIMGUI : MonoBehaviour
     private void SettingsSection()
     {
         GUILayout.BeginVertical(boxStyle);
-        display255.Value = GUILayout.Toggle(display255, "Display values from 0 to 255.");
-        buttonInFlight.Value = GUILayout.Toggle(buttonInFlight, "Show app button in flight (after next scene load).");
+        display255.value = GUILayout.Toggle(display255, "Display values from 0 to 255.");
+        buttonInFlight.value = GUILayout.Toggle(buttonInFlight, "Show app button in flight (after next scene load).");
         GUILayout.EndVertical();
     }
 
@@ -402,20 +403,20 @@ public class LazyPainterIMGUI : MonoBehaviour
 
         GUILayout.BeginVertical(boxStyle);
 
-        int oldEditingColour = lp.editingColour;
+        int oldEditingColour = LazyPainter.editingColour;
         string[] disabledStrings = ["", "", ""];
-        lp.editingColour = GUILayout.SelectionGrid(lp.editingColour, disabledStrings, 3, GUILayout.Height(50));
+        LazyPainter.editingColour.value = GUILayout.SelectionGrid(LazyPainter.editingColour, disabledStrings, 3, GUILayout.Height(50));
 
-        if (GUI.changed && lp.editingColour != 0)
+        if (GUI.changed && LazyPainter.editingColour != 0)
         {
             if (Input.GetMouseButtonUp(1))
             {
-                lp.selectionState[lp.editingColour] = !lp.selectionState[lp.editingColour];
-                lp.editingColour = lp.editingColour == oldEditingColour ? 0 : oldEditingColour;
+                LazyPainter.selectionState.value[LazyPainter.editingColour] = !LazyPainter.selectionState.value[LazyPainter.editingColour];
+                LazyPainter.editingColour.value = LazyPainter.editingColour == oldEditingColour ? 0 : oldEditingColour;
             }
-            else if (!lp.selectionState[lp.editingColour])
+            else if (!LazyPainter.selectionState.value[LazyPainter.editingColour])
             {
-                lp.selectionState[lp.editingColour] = true;
+                LazyPainter.selectionState.value[LazyPainter.editingColour] = true;
             }
 
             UpdateColourBoxes();
@@ -438,15 +439,15 @@ public class LazyPainterIMGUI : MonoBehaviour
 
         GUILayout.BeginHorizontal();
         GUILayout.FlexibleSpace();
-        colourMode = (ColourMode)GUILayout.SelectionGrid((int)colourMode, colourModes, colourModes.Length);
+        colourMode.value = (ColourMode)GUILayout.SelectionGrid((int)colourMode.value, colourModes, colourModes.Length);
         GUILayout.FlexibleSpace();
         GUILayout.EndHorizontal();
 
-        ModalColour editingColour = lp.colourData[lp.editingColour];
+        ModalColour editingColour = LazyPainter.colourData.value[LazyPainter.editingColour];
         float scalar = display255 ? 255 : 1;
 
         GUILayout.Space(10);
-        switch (colourMode)
+        switch (colourMode.value)
         {
             case ColourMode.HSV:
                 HSV hsv = editingColour.HSV;
@@ -483,11 +484,11 @@ public class LazyPainterIMGUI : MonoBehaviour
 
         // Colour preset section.
 
-        showPresetColours = GUILayout.Toggle(showPresetColours, "Colour Presets", buttonStyle);
+        showPresetColours.value = GUILayout.Toggle(showPresetColours, "Colour Presets", buttonStyle);
         if (showPresetColours)
             DrawPresetSection(ref update, ref editingColour);
 
-        lp.colourData[lp.editingColour] = editingColour;
+        LazyPainter.colourData.value[LazyPainter.editingColour] = editingColour;
 
         if (update)
         {
@@ -675,8 +676,8 @@ public class LazyPainterIMGUI : MonoBehaviour
     {
         for (int i = 0; i < colourTextures.Length; i++)
         {
-            Color colour = lp.colourData[i].Colour;
-            colour.a = lp.selectionState[i] ? 1f : 0.15f;
+            Color colour = LazyPainter.colourData.value[i].Colour;
+            colour.a = LazyPainter.selectionState.value[i] ? 1f : 0.15f;
 
             colourTextures[i].SetPixel(0, 0, colour);
             colourTextures[i].Apply();
@@ -707,6 +708,13 @@ public class LazyPainterIMGUI : MonoBehaviour
         GUILayout.EndHorizontal();
     }
 
+    private void StepPresetGroup(int step)
+    {
+        List<RecoloringDataPresetGroup> groups = PresetColor.getGroupList();
+        int index = groups.FindIndex(g => g.name == groupName) + step;
+        groupName.value = groups[(index + groups.Count) % groups.Count].name;
+    }
+
     private void DrawPresetSection(ref bool update, ref ModalColour editingColour)
     {
         // Group selection.
@@ -714,22 +722,12 @@ public class LazyPainterIMGUI : MonoBehaviour
         GUILayout.BeginHorizontal();
 
         if (GUILayout.Button("<", GUILayout.Width(20)))
-        {
-            groupIndex--;
-            List<RecoloringDataPresetGroup> gs = PresetColor.getGroupList();
-            if (groupIndex < 0) { groupIndex = gs.Count - 1; }
-            groupName = gs[groupIndex].name;
-        }
+            StepPresetGroup(-1);
 
         GUILayout.Box(groupName, GUILayout.Width(100));
 
         if (GUILayout.Button(">", GUILayout.Width(20)))
-        {
-            groupIndex++;
-            List<RecoloringDataPresetGroup> gs = PresetColor.getGroupList();
-            if (groupIndex >= gs.Count) { groupIndex = 0; }
-            groupName = gs[groupIndex].name;
-        }
+            StepPresetGroup(1);
 
         // Saving.
 

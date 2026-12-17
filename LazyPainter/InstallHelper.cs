@@ -356,7 +356,7 @@ public class InstallHelper : MonoBehaviour
         if (string.IsNullOrWhiteSpace(dismissedConcatStr))
             return;
 
-        foreach (var item in dismissedConcatStr.Value.Split(','))
+        foreach (var item in dismissedConcatStr.value.Split(','))
         {
             var trimmed = item.Trim();
             if (!string.IsNullOrEmpty(trimmed))
@@ -366,7 +366,7 @@ public class InstallHelper : MonoBehaviour
 
     private void SaveDismissed()
     {
-        dismissedConcatStr.Value = string.Join(",", dismissedPermanently);
+        dismissedConcatStr.value = string.Join(",", dismissedPermanently);
         GlobalSettings.Save();
     }
 

@@ -1,283 +1,173 @@
-// Reflection-based settings system, ported from Halban's Rescored
-// (Q:\Repos\Rescored\Mod\Rescored\Rescored\GlobalSettings.cs) with two
-// changes: mod identity moved to Meta, and invariant-culture formatting on
-// save so floats don't break on non-English locales.
-
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Reflection;
-
 using UnityEngine;
 
 namespace LazyPainter;
 
-public interface ISetting
-{
-    Type ValueType { get; }
-    object BoxedValue { get; set; }
-    Delegate ChangedCallback { get; }
-    bool Apply(bool lazy = true, bool silentChange = false);
-    void Reset();
-    void Revert();
-}
-
-public class Setting<T> : ISetting
-{
-    public readonly T defaultValue;
-    public event Action<T> OnApply;
-    public event Action OnChanged;
-    private T _value;
-
-    public T Pending { get; set; }
-
-    public T Value
-    {
-        get => _value;
-        set
-        {
-            Pending = _value = value;
-            Apply();
-        }
-    }
-
-    public object BoxedValue
-    {
-        get => _value;
-        set
-        {
-            _value = Pending = (T)value;
-        }
-    }
-
-    public Type ValueType => typeof(T);
-
-    public Delegate ChangedCallback => OnChanged;
-
-    public Setting(T value, Action<T> onApply = null, Action onChanged = null)
-    {
-        _value = defaultValue = Pending = value;
-        if (onApply != null) OnApply += onApply;
-        if (onChanged != null) OnChanged += onChanged;
-    }
-
-    public static implicit operator T(Setting<T> setting) => setting._value;
-    public static implicit operator Setting<T>(T value) => new(value);
-
-    public void Reset() =>
-        Pending = _value;
-
-    public bool Apply(bool lazy = true, bool silentChange = false)
-    {
-        bool same = EqualityComparer<T>.Default.Equals(_value, Pending);
-        if (lazy && same)
-            return false;
-
-        _value = Pending;
-        OnApply?.Invoke(_value);
-
-        if (!silentChange)
-            OnChanged?.Invoke();
-
-        return !same;
-    }
-
-    public void Revert() =>
-        _value = Pending = defaultValue;
-}
-
-[AttributeUsage(AttributeTargets.Class)]
-public class Settings : Attribute
-{
-    public string category = "Misc";
-    public string displayName = "";
-    public bool visible = true;
-}
-
+// Loads and saves every ISetting field on classes marked [Settings].
+// Load happens automatically at Startup.Instantly Awake.
 [KSPAddon(KSPAddon.Startup.Instantly, true)]
 internal class GlobalSettings : MonoBehaviour
 {
-    private static string PluginData =>
-        Path.Combine(KSPUtil.ApplicationRootPath, "GameData", "LazyPainter", "PluginData");
+    private const int settingsVersion = 1;
 
-    private static string Config =>
-        Path.Combine(PluginData, "settings.cfg");
+    private static string ConfigPath =>
+        Path.Combine(KSPUtil.ApplicationRootPath, "GameData", "LazyPainter", "PluginData", "settings.cfg");
 
-    internal static int settingsVersion = 1;
+    // Category name to setting name to setting.
+    private static readonly Dictionary<string, Dictionary<string, ISetting>> categories = [];
 
-    private struct CategoryInfo
+    protected void Awake() => Load();
+
+    #region Reflection
+
+    private static void FindSettings()
     {
-        public string name;
-        public string displayName;
-        public Dictionary<string, SettingInfo> settings;
-    }
+        if (categories.Count > 0)
+            return;
 
-    private struct SettingInfo
-    {
-        public string name;
-        public ISetting setting;
-    }
-
-    private static readonly Dictionary<string, CategoryInfo> categories = new Dictionary<string, CategoryInfo>();
-    private static bool locatedFields = false;
-
-    protected void Start()
-    {
-        Load();
-        ApplyAll(lazy: false);
-    }
-
-    private static void Reflect()
-    {
-        locatedFields = true;
-        categories.Clear();
-        var assembly = Assembly.GetExecutingAssembly();
-        Settings attribute;
-
-        foreach (Type type in assembly.GetTypes())
+        foreach (Type type in Assembly.GetExecutingAssembly().GetTypes())
         {
-            attribute = (Settings)type.GetCustomAttribute(typeof(Settings), false);
-            if (attribute != null)
+            Settings attribute = type.GetCustomAttribute<Settings>(false);
+            if (attribute == null)
+                continue;
+
+            if (!categories.TryGetValue(attribute.category, out Dictionary<string, ISetting> settings))
+                categories[attribute.category] = settings = [];
+
+            foreach (FieldInfo field in type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
             {
-                // Create category info for this category name if it doesn't exist yet.
-                if (!categories.TryGetValue(attribute.category, out CategoryInfo categoryInfo))
-                {
-                    categoryInfo = new CategoryInfo()
-                    {
-                        name = attribute.category,
-                        displayName = attribute.displayName,
-                        settings = new Dictionary<string, SettingInfo>(),
-                    };
-
-                    categories.Add(attribute.category, categoryInfo);
-                }
-
-                // Fallback display name.
-                if (categoryInfo.displayName == "")
-                    categoryInfo.displayName = attribute.displayName;
-
-                // Add Setting fields to relevant category info.
-                foreach (FieldInfo field in type.GetFields())
-                {
-                    if (!field.FieldType.IsGenericType ||
-                        field.FieldType.GetGenericTypeDefinition() != typeof(Setting<>))
-                        continue;
-
-                    var settingInfo = new SettingInfo { name = field.Name, setting = (ISetting)field.GetValue(null) };
-                    categoryInfo.settings.Add(field.Name, settingInfo);
-                }
+                if (typeof(ISetting).IsAssignableFrom(field.FieldType))
+                    settings.Add(field.Name, (ISetting)field.GetValue(null));
             }
         }
     }
+
+    #endregion
+
+    #region Save and Load
 
     internal static void Save()
     {
-        if (!locatedFields)
-            Reflect();
+        FindSettings();
 
-        if (!Directory.Exists(PluginData))
-            Directory.CreateDirectory(PluginData);
+        ConfigNode root = new ();
+        root.AddValue("version", settingsVersion);
 
-        ConfigNode settingsNode = new ConfigNode(nameof(GlobalSettings));
-        settingsNode.AddValue("version", settingsVersion);
-        ConfigNode categoryNode;
-
-        foreach (CategoryInfo category in categories.Values)
+        foreach (KeyValuePair<string, Dictionary<string, ISetting>> category in categories)
         {
-            categoryNode = new ConfigNode(category.name);
+            ConfigNode node = root.AddNode(category.Key);
 
-            foreach (SettingInfo settingInfo in category.settings.Values)
-                categoryNode.AddValue(settingInfo.name, FormatValue(settingInfo.setting.BoxedValue));
-
-            settingsNode.AddNode(categoryNode);
+            foreach (KeyValuePair<string, ISetting> setting in category.Value)
+                node.AddValue(setting.Key, Format(setting.Value.BoxedValue));
         }
 
-        settingsNode.Save(Config);
+        Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath));
+        root.Save(ConfigPath);
     }
-
-    // Invariant culture, so a German locale doesn't save "0,5" and fail to
-    // parse it back.
-    private static string FormatValue(object value) =>
-        value is IFormattable formattable
-            ? formattable.ToString(null, CultureInfo.InvariantCulture)
-            : value.ToString();
 
     internal static void Load()
     {
-        if (!File.Exists(Config))
+        FindSettings();
+
+        if (!File.Exists(ConfigPath))
             return;
 
-        if (!locatedFields)
-            Reflect();
+        ConfigNode root = ConfigNode.Load(ConfigPath);
 
-        ConfigNode file = ConfigNode.Load(Config);
-
-        foreach (CategoryInfo category in categories.Values)
+        foreach (KeyValuePair<string, Dictionary<string, ISetting>> category in categories)
         {
-            ConfigNode categoryNode = file.GetNode(category.name);
-            if (categoryNode == null)
+            ConfigNode node = root?.GetNode(category.Key);
+            if (node == null)
                 continue;
 
-            foreach (SettingInfo info in category.settings.Values)
-                if (TryGetValue(categoryNode, info, out object value))
-                    info.setting.BoxedValue = value;
-        }
-    }
-
-    private static bool TryGetValue(ConfigNode categoryNode, SettingInfo settingInfo, out object value)
-    {
-        Type type = settingInfo.setting.ValueType;
-        bool success;
-        value = null;
-
-        if (type.IsEnum)
-        {
-            Enum output = null;
-            success = categoryNode.TryGetEnum(settingInfo.name, type, ref output);
-            value = output;
-        }
-        else
-        {
-            // TryGetValue has a million overloads and I can't be bothered writing a huge switch statement.
-
-            object[] parameters = new object[] { settingInfo.name, null };
-            MethodInfo method = typeof(ConfigNode).GetMethod("TryGetValue", new Type[] { typeof(string), type.MakeByRefType() });
-            if (method == null)
-                return false;
-
-            // This is a ref, so the result is put in the second param.
-            success = (bool)method.Invoke(categoryNode, parameters);
-            value = parameters[1];
-        }
-
-        return success;
-    }
-
-    public static void ResetAll()
-    {
-        foreach (var category in categories)
-            foreach (var info in category.Value.settings.Values)
-                info.setting.Reset();
-    }
-
-    public static void ApplyAll(bool lazy = true)
-    {
-        // Apply all settings. Collate and deduplicate onChange callbacks so identical callbacks are called only once.
-
-        HashSet<Delegate> callbacks = new HashSet<Delegate>();
-
-        foreach (var category in categories)
-        {
-            foreach (var info in category.Value.settings.Values)
+            foreach (KeyValuePair<string, ISetting> setting in category.Value)
             {
-                bool changed = info.setting.Apply(lazy, true);
-                if (changed && info.setting.ChangedCallback != null)
-                    callbacks.Add(info.setting.ChangedCallback);
+                string text = node.GetValue(setting.Key);
+
+                if (text != null && TryParse(setting.Key, setting.Value.ValueType, text, out object plain))
+                    setting.Value.BoxedValue = plain;
             }
         }
-
-        foreach (Delegate callback in callbacks)
-            callback.DynamicInvoke(null);
     }
+
+    #endregion
+
+    #region Values
+
+    private static string Format(object plain) => plain switch
+    {
+        float f => f.ToString("R", CultureInfo.InvariantCulture),
+        Vector2 v => FormatFloats(v.x, v.y),
+        ModalColour c => FormatFloats(c.Colour.r, c.Colour.g, c.Colour.b, c.Colour.a, c.specular, c.metallic, c.detail),
+        Array array => string.Join("; ", array.Cast<object>().Select(Format)),
+        _ => Convert.ToString(plain, CultureInfo.InvariantCulture),
+    };
+
+    private static bool TryParse(string name, Type type, string text, out object value)
+    {
+        try
+        {
+            value = Parse(type, text);
+            return true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[LazyPainter]: Couldn't read the setting {name}, using the default: {e.Message}");
+            value = null;
+            return false;
+        }
+    }
+
+    private static object Parse(Type type, string text)
+    {
+        if (type.IsEnum)
+            return Enum.Parse(type, text);
+
+        if (type.IsArray)
+            return ParseArray(type.GetElementType(), text);
+
+        if (type == typeof(Vector2))
+        {
+            float[] v = ParseFloats(text, 2);
+            return new Vector2(v[0], v[1]);
+        }
+
+        if (type == typeof(ModalColour))
+        {
+            float[] v = ParseFloats(text, 7);
+            return new ModalColour(new Color(v[0], v[1], v[2], v[3]), v[4], v[5], v[6]);
+        }
+
+        return Convert.ChangeType(text, type, CultureInfo.InvariantCulture);
+    }
+
+    private static Array ParseArray(Type elementType, string text)
+    {
+        string[] parts = text.Split(';');
+        Array array = Array.CreateInstance(elementType, parts.Length);
+
+        for (int i = 0; i < parts.Length; i++)
+            array.SetValue(Parse(elementType, parts[i].Trim()), i);
+
+        return array;
+    }
+
+    private static string FormatFloats(params float[] values) =>
+        string.Join(", ", values.Select(f => Format(f)));
+
+    private static float[] ParseFloats(string text, int count)
+    {
+        string[] parts = text.Split(',');
+        if (parts.Length != count)
+            throw new FormatException($"Expected {count} numbers but found {parts.Length}.");
+
+        return Array.ConvertAll(parts, p => float.Parse(p, CultureInfo.InvariantCulture));
+    }
+
+    #endregion
 }
