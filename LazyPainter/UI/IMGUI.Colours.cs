@@ -36,7 +36,7 @@ public partial class IMGUI
         ColourSlots();
 
         bool update = false;
-        ModalColour editingColour = LazyPainter.colourData.value[LazyPainter.editingColour];
+        ModalColour editingColour = Palette.EditingColour;
 
         ColourModes();
         ColourSliders(ref editingColour, ref update);
@@ -48,7 +48,7 @@ public partial class IMGUI
         if (showPresetColours)
             PresetSection(ref update, ref editingColour);
 
-        LazyPainter.colourData.value[LazyPainter.editingColour] = editingColour;
+        Palette.EditingColour = editingColour;
 
         if (update)
         {
@@ -91,33 +91,33 @@ public partial class IMGUI
 
     private void ColourSlots()
     {
-        int oldEditingColour = LazyPainter.editingColour;
+        int oldSlot = Palette.editingSlot;
         string[] disabledStrings = ["", "", ""];
-        LazyPainter.editingColour.value = GUILayout.SelectionGrid(LazyPainter.editingColour, disabledStrings, 3, GUILayout.Height(50));
+        Palette.editingSlot.value = GUILayout.SelectionGrid(Palette.editingSlot, disabledStrings, Palette.SlotCount, GUILayout.Height(50));
 
-        if (GUI.changed && LazyPainter.editingColour != 0)
-            ClickColourSlot(oldEditingColour);
+        if (GUI.changed && Palette.editingSlot != 0)
+            ClickColourSlot(oldSlot);
 
         int colourHeight = 39;
         int horizontalOffset = 20;
         int verticalOffset = 82; // 79 54
 
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < Palette.SlotCount; i++)
         {
             Rect rect = new (horizontalOffset + (i * (colourSlotSpacing + colourSlotWidth)), verticalOffset, colourSlotWidth, colourHeight);
             GUI.DrawTexture(rect, colourTextures[i], ScaleMode.StretchToFill, true);
         }
     }
 
-    private void ClickColourSlot(int oldEditingColour)
+    private void ClickColourSlot(int oldSlot)
     {
-        bool[] enabled = LazyPainter.selectionState.value;
-        int slot = LazyPainter.editingColour;
+        bool[] enabled = Palette.slotEnabled.value;
+        int slot = Palette.editingSlot;
 
         if (Input.GetMouseButtonUp(1))
         {
             enabled[slot] = !enabled[slot];
-            LazyPainter.editingColour.value = slot == oldEditingColour ? 0 : oldEditingColour;
+            Palette.editingSlot.value = slot == oldSlot ? 0 : oldSlot;
         }
         else
             enabled[slot] = true;

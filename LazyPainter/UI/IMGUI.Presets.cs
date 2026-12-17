@@ -64,7 +64,7 @@ public partial class IMGUI
         }
 
         if (GUILayout.Button("Save", GUILayout.Width(50)))
-            Presets.SaveColour(presetSaveString, lp.ExportColourPreset());
+            Presets.SaveColour(presetSaveString, (RecoloringDataPreset)Palette.EditingColour);
 
         GUI.enabled = true;
     }

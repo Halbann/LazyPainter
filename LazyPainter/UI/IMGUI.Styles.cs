@@ -77,8 +77,8 @@ public partial class IMGUI
     {
         for (int i = 0; i < colourTextures.Length; i++)
         {
-            Color colour = LazyPainter.colourData.value[i].Colour;
-            colour.a = LazyPainter.selectionState.value[i] ? 1f : 0.15f;
+            Color colour = Palette.colours.value[i].Colour;
+            colour.a = Palette.slotEnabled.value[i] ? 1f : 0.15f;
 
             colourTextures[i].SetPixel(0, 0, colour);
             colourTextures[i].Apply();
