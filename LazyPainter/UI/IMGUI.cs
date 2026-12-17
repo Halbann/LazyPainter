@@ -247,7 +247,7 @@ public partial class IMGUI : MonoBehaviour
         //if (GUILayout.Button(showDebug ? "Show Debug" : "Hide Debug"))
         //    showDebug = !showDebug;
 
-        if (showDebug && lp.selectedSections.Count > 0)
+        if (showDebug && lp.selection.Count > 0)
             DebugSection();
 
         // End window and release scroll lock.

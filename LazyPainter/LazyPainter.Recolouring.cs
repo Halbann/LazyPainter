@@ -29,7 +29,7 @@ public partial class LazyPainter
 
         if (!enable)
         {
-            foreach (RecolourableSection section in selectedSections)
+            foreach (RecolourableSection section in selection)
                 section.Revert();
 
             return;
@@ -37,7 +37,7 @@ public partial class LazyPainter
 
         // set all selected to recolourable.
 
-        foreach (RecolourableSection section in selectedSections)
+        foreach (RecolourableSection section in selection)
         {
             if (apply || !section.RecolouringEnabled)
                 section.Enable();
@@ -56,7 +56,7 @@ public partial class LazyPainter
             apply[i] = (RecoloringData)colourData.value[slot];
         }
 
-        foreach (RecolourableSection section in selectedSections)
+        foreach (RecolourableSection section in selection)
             section?.module.setSectionColors(string.Empty, apply);
     }
 

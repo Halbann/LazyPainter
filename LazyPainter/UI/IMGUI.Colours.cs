@@ -34,7 +34,7 @@ public partial class IMGUI
 
         GUILayout.BeginHorizontal();
         GUILayout.FlexibleSpace();
-        int partsCount = lp.selectedSections.Count;
+        int partsCount = lp.selection.Count;
         switch (partsCount)
         {
             case 0:

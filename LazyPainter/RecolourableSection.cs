@@ -46,7 +46,7 @@ public abstract class RecolourableSection
     public virtual void Enable() { }
     public virtual void Revert() { }
 
-    public virtual void Selection(Action<RecolourableSection> action)
+    public virtual void ForEachLinked(Action<RecolourableSection> action)
     {
         action(this);
     }

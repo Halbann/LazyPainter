@@ -37,7 +37,7 @@ public partial class IMGUI
     {
         GUILayout.Label("Selection Debug:");
 
-        foreach (RecolourableSection section in lp.selectedSections)
+        foreach (RecolourableSection section in lp.selection)
         {
             if (section == null)
                 continue;

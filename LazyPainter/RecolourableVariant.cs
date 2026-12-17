@@ -6,7 +6,7 @@ namespace LazyPainter;
 
 public class RecolourableVariant : RecolourableSection
 {
-    public override void Selection(Action<RecolourableSection> action)
+    public override void ForEachLinked(Action<RecolourableSection> action)
     {
         if (!RecolouringEnabled)
         {

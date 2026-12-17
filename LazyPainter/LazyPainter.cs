@@ -25,8 +25,7 @@ public partial class LazyPainter : MonoBehaviour
     public static bool noRecolourableTextureSetsDetected = false;
 
     public Dictionary<Part, RecolourablePart> allRecolourables = [];
-    public HashSet<RecolourableSection> allSections = [];
-    public readonly HashSet<RecolourableSection> selectedSections = [];
+    public readonly Selection selection = new ();
 
     #endregion
 
@@ -41,6 +40,7 @@ public partial class LazyPainter : MonoBehaviour
         }
 
         GlobalSettings.Load();
+        selection.Changed += UpdateHighlighting;
         imgui = IMGUI.Create(this);
 
         if (!PresetColor.getGroupList().Exists(x => x.name == "Custom"))
@@ -66,7 +66,7 @@ public partial class LazyPainter : MonoBehaviour
         if (HighLogic.LoadedSceneIsFlight && !LazyPainterSaveSettings.AllowFlightPainting)
             return;
 
-        Selection();
+        HandleInput();
         MouseOverVessel(Mouse.HoveredPart != null && !imgui.MouseOverUI());
     }
 
@@ -77,8 +77,20 @@ public partial class LazyPainter : MonoBehaviour
 
         float glow = 1f - Mathf.InverseLerp(fadeGlowAfterSeconds, fadeGlowDuration + fadeGlowAfterSeconds, Time.realtimeSinceStartup - lastMouseOverVesselTime);
 
-        foreach (RecolourableSection section in selectedSections)
+        foreach (RecolourableSection section in selection)
             section.Glow(glow);
+    }
+
+    private void UpdateHighlighting()
+    {
+        foreach (RecolourableSection section in selection.All)
+        {
+            bool enable = selection.Contains(section);
+            section.Highlight(enable);
+
+            if (!enable)
+                section.Glow(0f);
+        }
     }
 
     protected void OnDestroy()
@@ -124,7 +136,7 @@ public partial class LazyPainter : MonoBehaviour
     public void PrintDebug()
     {
         // Group all sections by code and print counts for each code.
-        allSections.GroupBy(s => s.code).OrderBy(g => g.Count()).ToList().ForEach(g => Debug.Log($"{g.Key}: {g.Count()}"));
+        selection.All.GroupBy(s => s.code).OrderBy(g => g.Count()).ToList().ForEach(g => Debug.Log($"{g.Key}: {g.Count()}"));
     }
 
     private IEnumerator CoFlashPartHighlightInOut(Part part, Color color, float duration, float fadeDuration, float freqHz)

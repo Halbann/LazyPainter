@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using Highlighting;
 using UnityEngine;
 
@@ -97,10 +96,7 @@ public partial class LazyPainter
                 yield return null;
         }
 
-        allSections = new HashSet<RecolourableSection>(allRecolourables.Values.Sum(p => p.sections.Length));
-        foreach (RecolourablePart recolour in allRecolourables.Values)
-            foreach (RecolourableSection section in recolour.sections)
-                allSections.Add(section);
+        selection.Load(allRecolourables);
     }
 
     public void Cleanup()
@@ -127,8 +123,7 @@ public partial class LazyPainter
             Destroy(recolour);
 
         allRecolourables.Clear();
-        allSections.Clear();
-        selectedSections.Clear();
+        selection.Unload();
 
         LockUI(false);
 
