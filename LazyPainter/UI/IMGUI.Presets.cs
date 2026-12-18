@@ -6,7 +6,6 @@ namespace LazyPainter.UI;
 
 public partial class IMGUI
 {
-    public static float presetTextFieldWidthConstant = 52;
     public static float hexStringWidth = 70;
 
     // Scroll.
@@ -54,13 +53,12 @@ public partial class IMGUI
     {
         if (groupName == "Custom")
         {
-            float width = windowWidth - 190 - presetTextFieldWidthConstant;
-            presetSaveString = GUILayout.TextField(presetSaveString, GUILayout.MaxWidth(width));
+            presetSaveString = GUILayout.TextField(presetSaveString, GUILayout.MinWidth(0));
         }
         else
         {
             GUI.enabled = false;
-            GUILayout.TextField("");
+            GUILayout.TextField("", GUILayout.MinWidth(0));
         }
 
         if (GUILayout.Button("Save", GUILayout.Width(50)))
@@ -74,7 +72,7 @@ public partial class IMGUI
         List<RecoloringDataPreset> presetColors = PresetColor.getColorList(groupName);
 
         GUILayout.BeginVertical(boxStyle);
-        presetColorScrollPos = GUILayout.BeginScrollView(presetColorScrollPos, false, true, GUILayout.Height(200f));
+        presetColorScrollPos = GUILayout.BeginScrollView(presetColorScrollPos, false, true, GUIStyle.none, GUI.skin.verticalScrollbar, GUILayout.Height(200f));
         GUILayout.BeginHorizontal();
 
         int len = presetColors.Count;
@@ -118,11 +116,14 @@ public partial class IMGUI
 
     private void PresetSwatch(Color colour)
     {
-        Color old = GUI.color;
-        colour.a = 1f;
-        GUI.color = colour;
-        GUILayout.Box("■", squareButtonStyle, GUILayout.Width(20), GUILayout.Height(20));
-        GUI.color = old;
+        GUILayout.Box(GUIContent.none, squareButtonStyle, GUILayout.Width(20), GUILayout.Height(20));
+        Rect box = GUILayoutUtility.GetLastRect();
+
+        if (Event.current.type == EventType.Repaint)
+        {
+            colour.a = 1f;
+            DrawRect(Inset(box, presetSwatchInset), colour);
+        }
     }
 
     private void DeletePresetForm()

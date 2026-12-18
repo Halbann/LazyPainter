@@ -6,11 +6,6 @@ namespace LazyPainter.UI;
 
 public partial class IMGUI
 {
-    // Shouldn't have these magic numbers, but can't be bothered. Will do Unity UI version later.
-    // Most of these have to exist because of using GUI.DrawTexture
-    public static float colourSlotWidth = 89;
-    public static float colourSlotSpacing = 16;
-
     // HSV or RGB.
     public enum ColourMode
     {
@@ -42,7 +37,7 @@ public partial class IMGUI
         ColourSliders(ref editingColour, ref update);
         Divider();
         MaterialSliders(ref editingColour, ref update);
-        Divider();
+        GUILayout.EndVertical();
 
         showPresetColours.value = GUILayout.Toggle(showPresetColours, "Colour Presets", buttonStyle);
         if (showPresetColours)
@@ -55,8 +50,6 @@ public partial class IMGUI
             UpdateColourBoxes();
             lp.ApplyRecolouring();
         }
-
-        GUILayout.EndVertical();
     }
 
     private void SelectionCount()
@@ -94,18 +87,25 @@ public partial class IMGUI
         int oldSlot = Palette.editingSlot;
         string[] disabledStrings = ["", "", ""];
         Palette.editingSlot.value = GUILayout.SelectionGrid(Palette.editingSlot, disabledStrings, Palette.SlotCount, GUILayout.Height(50));
+        Rect grid = GUILayoutUtility.GetLastRect();
 
         if (GUI.changed && Palette.editingSlot != 0)
             ClickColourSlot(oldSlot);
 
-        int colourHeight = 39;
-        int horizontalOffset = 20;
-        int verticalOffset = 82; // 79 54
+        if (Event.current.type == EventType.Repaint)
+            DrawColourSlots(grid);
+    }
+
+    private void DrawColourSlots(Rect grid)
+    {
+        GUIStyle style = GUI.skin.button;
+        float spacing = Mathf.Max(style.margin.left, style.margin.right);
+        float width = (grid.width - (spacing * (Palette.SlotCount - 1))) / Palette.SlotCount;
 
         for (int i = 0; i < Palette.SlotCount; i++)
         {
-            Rect rect = new (horizontalOffset + (i * (colourSlotSpacing + colourSlotWidth)), verticalOffset, colourSlotWidth, colourHeight);
-            GUI.DrawTexture(rect, colourTextures[i], ScaleMode.StretchToFill, true);
+            Rect cell = new (grid.x + (i * (width + spacing)), grid.y, width, grid.height);
+            GUI.DrawTexture(Inset(cell, colourSlotInset), colourTextures[i], ScaleMode.StretchToFill, true);
         }
     }
 
@@ -157,7 +157,11 @@ public partial class IMGUI
                 if (update) editingColour.Colour = colour;
                 break;
             case ColourMode.Hex:
+                GUILayout.BeginVertical(hexBlockStyle, GUILayout.Height(hexBlockHeight));
+                GUILayout.FlexibleSpace();
                 HexInput(ref editingColour, ref update);
+                GUILayout.FlexibleSpace();
+                GUILayout.EndVertical();
                 break;
         }
     }
@@ -172,9 +176,13 @@ public partial class IMGUI
 
     private void Divider()
     {
-        GUI.color = Color.grey;
-        GUILayout.Label("-------------");
-        GUI.color = Color.white;
+        GUILayout.Space(dividerSpacing);
+        Rect line = GUILayoutUtility.GetRect(1, 1, GUILayout.ExpandWidth(true));
+
+        if (Event.current.type == EventType.Repaint)
+            DrawRect(Inset(line, dividerInset, 0), dividerColour);
+
+        GUILayout.Space(dividerSpacing);
     }
 
     private void SliderSetting(string name, ref float setting, float min, float max, ref bool update, float scalar = 1)

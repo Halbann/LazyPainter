@@ -28,9 +28,21 @@ public partial class IMGUI
     private void SettingsSection()
     {
         GUILayout.BeginVertical(boxStyle);
-        display255.value = GUILayout.Toggle(display255, "Display values from 0 to 255.");
-        buttonInFlight.value = GUILayout.Toggle(buttonInFlight, "Show app button in flight (after next scene load).");
+        SettingToggle(display255, "Display values from 0 to 255.");
+        SettingToggle(buttonInFlight, "Show app button in flight (after next scene load).");
+        SettingToggle(useStockSkin, "Use stock skin.");
         GUILayout.EndVertical();
+    }
+
+    private void SettingToggle(Setting<bool> setting, string text)
+    {
+        GUILayout.BeginHorizontal();
+        setting.value = GUILayout.Toggle(setting, GUIContent.none, GUILayout.ExpandWidth(false));
+
+        if (GUILayout.Button(text, toggleLabelStyle, GUILayout.MinHeight(GUI.skin.toggle.fixedHeight)))
+            setting.value = !setting;
+
+        GUILayout.EndHorizontal();
     }
 
     private void DebugSection()

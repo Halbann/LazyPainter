@@ -159,7 +159,10 @@ public partial class IMGUI : MonoBehaviour
             Mathf.Clamp(windowPosition.value.y, 0, Screen.height - windowRect.height)
         );
 
+        GUISkin previousSkin = BeginSkin();
         windowRect = GUILayout.Window(windowID, windowRect, FillWindow, windowTitle, GUILayout.Height(1), GUILayout.Width(windowWidth), GUILayout.MaxWidth(windowWidth));
+        GUI.skin = previousSkin;
+
         windowPosition.value = windowRect.position;
         clickBlocker.UpdateRect(windowRect);
     }
@@ -169,9 +172,6 @@ public partial class IMGUI : MonoBehaviour
 
     private void FillWindow(int windowID)
     {
-        if (boxStyle == null)
-            InitStyles();
-
         LockScroll(MouseOverUI());
         TitleBarButtons();
 
@@ -206,18 +206,26 @@ public partial class IMGUI : MonoBehaviour
         scrollLock = locked;
     }
 
+    private Rect TitleBarButtonRect(int index)
+    {
+        GUIStyle window = GUI.skin.window;
+        float y = Mathf.Max(2, window.padding.top + window.contentOffset.y);
+
+        return new Rect(windowRect.width - (18 * index), y, 16, 16);
+    }
+
     private void TitleBarButtons()
     {
-        if (GUI.Button(new Rect(windowRect.width - 18, 2, 16, 16), "x", topButtonStyle))
+        if (GUI.Button(TitleBarButtonRect(1), "x", topButtonStyle))
             Close();
 
-        if (GUI.Button(new Rect(windowRect.width - (18 * 2), 2, 16, 16), "s", topButtonStyle))
+        if (GUI.Button(TitleBarButtonRect(2), "s", topButtonStyle))
         {
             showSettings = !showSettings;
             showHelp = false;
         }
 
-        if (GUI.Button(new Rect(windowRect.width - (18 * 3), 2, 16, 16), "i", questionStyle))
+        if (GUI.Button(TitleBarButtonRect(3), "i", questionStyle))
         {
             showHelp = !showHelp;
             showSettings = false;

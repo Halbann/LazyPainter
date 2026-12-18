@@ -8,6 +8,7 @@
 - Fixed Alt click (copy colours) never enabling the third colour slot.
 
 ### UI
+- Added a stock KSP skin and made it the default setting.
 - Clicking a part that requires a missing recolour mod now offers a download link and its CKAN identifier.
 - The selection now glows only when the mouse is over the selection itself, and fades in and out smoothly.
 - UI state (e.g. colours, slots and colour mode) is now saved.
