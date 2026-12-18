@@ -19,6 +19,7 @@ public partial class LazyPainter
             foreach (RecolourableSection section in selection)
                 section.Revert();
 
+            RecolouringChanged?.Invoke();
             return;
         }
 
@@ -32,6 +33,8 @@ public partial class LazyPainter
 
         if (enable && apply)
             ApplyRecolouring();
+
+        RecolouringChanged?.Invoke();
     }
 
     public void ApplyRecolouring()

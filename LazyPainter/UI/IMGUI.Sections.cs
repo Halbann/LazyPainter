@@ -29,7 +29,7 @@ public partial class IMGUI
     {
         GUILayout.BeginVertical(boxStyle);
         SettingToggle(display255, "Display values from 0 to 255.");
-        SettingToggle(buttonInFlight, "Show app button in flight (after next scene load).");
+        SettingToggle(buttonInFlight, "Show flight app button (after scene load).");
         SettingToggle(useStockSkin, "Use stock skin.");
         GUILayout.EndVertical();
     }

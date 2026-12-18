@@ -24,9 +24,11 @@ public partial class IMGUI
 
     private void MainSection()
     {
-        SelectionCount();
+        CountPainted();
+        GUIEnabled.Push(lp.selection.Count > 0);
         PaintButtons();
 
+        GUIEnabled.Push(paintedCount > 0);
         GUILayout.BeginVertical(boxStyle);
         ColourSlots();
 
@@ -38,6 +40,7 @@ public partial class IMGUI
         Divider();
         MaterialSliders(ref editingColour, ref update);
         GUILayout.EndVertical();
+        GUIEnabled.Pop();
 
         showPresetColours.value = GUILayout.Toggle(showPresetColours, "Colour Presets", buttonStyle);
         if (showPresetColours)
@@ -50,34 +53,19 @@ public partial class IMGUI
             UpdateColourBoxes();
             lp.ApplyRecolouring();
         }
-    }
 
-    private void SelectionCount()
-    {
-        GUILayout.BeginHorizontal();
-        GUILayout.FlexibleSpace();
-
-        string text = lp.selection.Count switch
-        {
-            0 => "Nothing selected.",
-            1 => "1 section selected.",
-            int count => $"{count} sections selected."
-        };
-
-        GUILayout.Label(text, boxStyle);
-        GUILayout.FlexibleSpace();
-        GUILayout.EndHorizontal();
+        GUIEnabled.Pop();
     }
 
     private void PaintButtons()
     {
         GUILayout.BeginHorizontal();
 
-        if (GUILayout.Button("Stock"))
-            lp.EnableRecolouring(false);
-
-        if (GUILayout.Button("Paint"))
+        if (GUILayout.Button(paintContent))
             lp.EnableRecolouring(true);
+
+        if (GUILayout.Button(clearContent))
+            lp.EnableRecolouring(false);
 
         GUILayout.EndHorizontal();
     }
@@ -85,8 +73,7 @@ public partial class IMGUI
     private void ColourSlots()
     {
         int oldSlot = Palette.editingSlot;
-        string[] disabledStrings = ["", "", ""];
-        Palette.editingSlot.value = GUILayout.SelectionGrid(Palette.editingSlot, disabledStrings, Palette.SlotCount, GUILayout.Height(50));
+        Palette.editingSlot.value = GUILayout.SelectionGrid(Palette.editingSlot, colourSlotContents, Palette.SlotCount, GUILayout.Height(50));
         Rect grid = GUILayoutUtility.GetLastRect();
 
         if (GUI.changed && Palette.editingSlot != 0)

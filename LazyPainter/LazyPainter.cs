@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,6 +28,7 @@ public partial class LazyPainter : MonoBehaviour
 
     public Dictionary<Part, RecolourablePart> allRecolourables = [];
     public readonly Selection selection = new ();
+    public event Action RecolouringChanged;
 
     #endregion
 

@@ -14,6 +14,7 @@ public partial class IMGUI
     private static GUIStyle topButtonStyle;
     private static GUIStyle centeredLabelStyle;
     private static GUIStyle toggleLabelStyle;
+    private static GUIStyle statusStyle;
 
     // Colour slot textures.
     private static Texture2D[] colourTextures;
@@ -76,6 +77,12 @@ public partial class IMGUI
 
         toggleLabelStyle.normal.textColor = GUI.skin.toggle.normal.textColor;
         toggleLabelStyle.hover.textColor = GUI.skin.toggle.hover.textColor;
+
+        statusStyle = new GUIStyle(GUI.skin.label)
+        {
+            wordWrap = true,
+            richText = true
+        };
 
         SizeHexBlock();
     }

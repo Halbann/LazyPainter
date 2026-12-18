@@ -51,20 +51,18 @@ public partial class IMGUI
 
     private void SavePresetControl()
     {
-        if (groupName == "Custom")
-        {
+        bool custom = groupName == "Custom";
+        GUIEnabled.Push(custom);
+
+        if (custom)
             presetSaveString = GUILayout.TextField(presetSaveString, GUILayout.MinWidth(0));
-        }
         else
-        {
-            GUI.enabled = false;
             GUILayout.TextField("", GUILayout.MinWidth(0));
-        }
 
         if (GUILayout.Button("Save", GUILayout.Width(50)))
             Presets.SaveColour(presetSaveString, (RecoloringDataPreset)Palette.EditingColour);
 
-        GUI.enabled = true;
+        GUIEnabled.Pop();
     }
 
     private void PresetList(ref bool update, ref ModalColour editingColour)

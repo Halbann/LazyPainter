@@ -41,7 +41,7 @@ public abstract class RecolourableSection
 
     private Renderer[] renderersCache;
 
-    public bool RecolouringEnabled => module.getSectionTexture(string.Empty)?.supportsRecoloring ?? false;
+    public virtual bool RecolouringEnabled => module.getSectionTexture(string.Empty)?.supportsRecoloring ?? false;
 
     public virtual void Enable() { }
     public virtual void Revert() { }

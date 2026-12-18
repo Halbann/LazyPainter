@@ -6,6 +6,12 @@ namespace LazyPainter;
 
 public class RecolourableVariant : RecolourableSection
 {
+    public override bool RecolouringEnabled =>
+        (module is not TUPartVariant variant || HasTextureSet(variant)) && base.RecolouringEnabled;
+
+    private static bool HasTextureSet(TUPartVariant variant) =>
+        !string.IsNullOrEmpty(variant.textureSet) || !string.IsNullOrEmpty(variant.modelShaderSet);
+
     public override void ForEachLinked(Action<RecolourableSection> action)
     {
         if (!RecolouringEnabled)

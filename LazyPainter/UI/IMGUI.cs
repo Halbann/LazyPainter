@@ -56,6 +56,8 @@ public partial class IMGUI : MonoBehaviour
         GameEvents.onEditorRestart.Add(OnEditorRestart);
         GameEvents.onEditorScreenChange.Add(OnEditorScreenChange);
         GameEvents.OnGameSettingsApplied.Add(OnGameSettingsApplied);
+        lp.selection.Changed += MarkPaintedCountDirty;
+        lp.RecolouringChanged += MarkPaintedCountDirty;
 
         Version version = Assembly.GetExecutingAssembly().GetName().Version;
         windowTitle = $"Lazy Painter v{version.Major}.{version.Minor}.{version.Build}";
@@ -114,6 +116,8 @@ public partial class IMGUI : MonoBehaviour
         GameEvents.onEditorRestart.Remove(OnEditorRestart);
         GameEvents.onEditorScreenChange.Remove(OnEditorScreenChange);
         GameEvents.OnGameSettingsApplied.Remove(OnGameSettingsApplied);
+        lp.selection.Changed -= MarkPaintedCountDirty;
+        lp.RecolouringChanged -= MarkPaintedCountDirty;
 
         InputLockManager.RemoveControlLock("LazyPainterScrollLock");
 
@@ -193,6 +197,9 @@ public partial class IMGUI : MonoBehaviour
         if (showDebug && lp.selection.Count > 0)
             DebugSection();
 
+        if (lp.Ready)
+            StatusBar();
+
         GUI.DragWindow(new Rect(0, 0, 10000, 500));
     }
 
@@ -216,16 +223,16 @@ public partial class IMGUI : MonoBehaviour
 
     private void TitleBarButtons()
     {
-        if (GUI.Button(TitleBarButtonRect(1), "x", topButtonStyle))
+        if (GUI.Button(TitleBarButtonRect(1), closeContent, topButtonStyle))
             Close();
 
-        if (GUI.Button(TitleBarButtonRect(2), "s", topButtonStyle))
+        if (GUI.Button(TitleBarButtonRect(2), settingsContent, topButtonStyle))
         {
             showSettings = !showSettings;
             showHelp = false;
         }
 
-        if (GUI.Button(TitleBarButtonRect(3), "i", questionStyle))
+        if (GUI.Button(TitleBarButtonRect(3), helpContent, questionStyle))
         {
             showHelp = !showHelp;
             showSettings = false;
