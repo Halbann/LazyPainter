@@ -296,10 +296,13 @@ public partial class IMGUI
         GUILayout.BeginHorizontal();
         GUILayout.FlexibleSpace();
 
+        Color previousColour = GUI.color;
+
         if (!hexValid)
             GUI.color = Color.red;
 
         hex = GUILayout.TextField(hex, textBoxStyle, GUILayout.MinWidth(70));
+        GUI.color = previousColour;
 
         if (moveCursorToEnd)
             try
