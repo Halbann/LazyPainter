@@ -51,6 +51,9 @@ public partial class IMGUI : MonoBehaviour
         if (clickBlocker == null)
             clickBlocker = ClickBlocker.Create(UIMasterController.Instance.mainCanvas, nameof(LazyPainter));
 
+        if (settingsClickBlocker == null)
+            settingsClickBlocker = ClickBlocker.Create(UIMasterController.Instance.mainCanvas, nameof(LazyPainter) + "Settings");
+
         GameEvents.onEditorScreenChange.Add(OnEditorScreenChange);
         GameEvents.onEditorRestart.Add(OnEditorRestart);
         GameEvents.onEditorScreenChange.Add(OnEditorScreenChange);
@@ -60,6 +63,8 @@ public partial class IMGUI : MonoBehaviour
 
         Version version = Assembly.GetExecutingAssembly().GetName().Version;
         windowTitle = $"Lazy Painter v{version.Major}.{version.Minor}.{version.Build}";
+        closeContent = new GUIContent(GameDatabase.Instance.GetTexture("LazyPainter/Textures/close", false), "Close.");
+        settingsContent = new GUIContent(GameDatabase.Instance.GetTexture("LazyPainter/Textures/settings", false), "Settings.");
 
         init = true;
     }
@@ -75,6 +80,9 @@ public partial class IMGUI : MonoBehaviour
         if (windowID == 0)
             windowID = GUIUtility.GetControlID(FocusType.Passive);
 
+        if (settingsWindowID == 0)
+            settingsWindowID = GUIUtility.GetControlID(FocusType.Passive);
+
         if (UIMasterController.Instance.IsUIShowing)
             DrawGUI();
     }
@@ -88,6 +96,7 @@ public partial class IMGUI : MonoBehaviour
             appLauncherButton.SetTrue(false);
 
         clickBlocker.Blocking = true;
+        settingsClickBlocker.Blocking = showSettings;
         OnUIChanged(true);
 
         lp.Setup();
@@ -102,6 +111,7 @@ public partial class IMGUI : MonoBehaviour
             appLauncherButton.SetFalse(false);
 
         clickBlocker.Blocking = false;
+        settingsClickBlocker.Blocking = false;
         InputLockManager.RemoveControlLock("LazyPainterScrollLock");
         OnUIChanged(false);
 
@@ -124,6 +134,7 @@ public partial class IMGUI : MonoBehaviour
             ApplicationLauncher.Instance.RemoveModApplication(appLauncherButton);
 
         Destroy(clickBlocker);
+        Destroy(settingsClickBlocker);
     }
 
     public void Open() =>
@@ -164,6 +175,7 @@ public partial class IMGUI : MonoBehaviour
 
         GUISkin previousSkin = BeginSkin();
         windowRect = GUILayout.Window(windowID, windowRect, FillWindow, windowTitle, GUILayout.Height(1), GUILayout.Width(windowWidth), GUILayout.MaxWidth(windowWidth));
+        DrawSettingsWindow();
         HintBar();
         GUI.skin = previousSkin;
 
@@ -172,7 +184,7 @@ public partial class IMGUI : MonoBehaviour
     }
 
     public bool MouseOverUI() =>
-        windowRect.Contains(new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y));
+        windowRect.Contains(new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y)) || MouseOverSettings();
 
     private void FillWindow(int windowID)
     {
@@ -183,9 +195,6 @@ public partial class IMGUI : MonoBehaviour
             LoadingScreen();
         else if (!WarningSection())
             MainSection();
-
-        if (showSettings)
-            SettingsSection();
 
         // Debug section.
         //if (GUILayout.Button(showDebug ? "Show Debug" : "Hide Debug"))
@@ -210,21 +219,32 @@ public partial class IMGUI : MonoBehaviour
         scrollLock = locked;
     }
 
-    private Rect TitleBarButtonRect(int index)
+    private static bool IconButton(Rect rect, GUIContent content)
+    {
+        Color previous = GUI.contentColor;
+        bool hovered = rect.Contains(Event.current.mousePosition);
+        GUI.contentColor = hovered ? iconButtonStyle.hover.textColor : iconButtonStyle.normal.textColor;
+        bool clicked = GUI.Button(rect, content, iconButtonStyle);
+        GUI.contentColor = previous;
+
+        return clicked;
+    }
+
+    private static Rect TitleBarButtonRect(float width, int index)
     {
         GUIStyle window = GUI.skin.window;
         float y = Mathf.Max(2, window.padding.top + window.contentOffset.y);
 
-        return new Rect(windowRect.width - (18 * index), y, 16, 16);
+        return new Rect(width - (18 * index), y, 16, 16);
     }
 
     private void TitleBarButtons()
     {
-        if (GUI.Button(TitleBarButtonRect(1), closeContent, topButtonStyle))
+        if (IconButton(TitleBarButtonRect(windowRect.width, 1), closeContent))
             Close();
 
-        if (GUI.Button(TitleBarButtonRect(2), settingsContent, settingsButtonStyle))
-            showSettings = !showSettings;
+        if (IconButton(TitleBarButtonRect(windowRect.width, 2), settingsContent))
+            SetSettingsOpen(!showSettings);
     }
 
     public void AddToolbarButton()

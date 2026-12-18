@@ -10,8 +10,7 @@ public partial class IMGUI
     private static GUIStyle squareButtonStyle;
     private static GUIStyle buttonStyle;
     private static GUIStyle textBoxStyle;
-    private static GUIStyle topButtonStyle;
-    private static GUIStyle settingsButtonStyle;
+    private static GUIStyle iconButtonStyle;
     private static GUIStyle centeredLabelStyle;
     private static GUIStyle toggleLabelStyle;
     private static GUIStyle statusStyle;
@@ -35,17 +34,11 @@ public partial class IMGUI
         if (colourTextures == null)
             CreateColourTextures();
 
-        topButtonStyle = new GUIStyle(GUI.skin.GetStyle("Button"))
+        iconButtonStyle = new GUIStyle(GUI.skin.button)
         {
-            fontSize = 12,
+            imagePosition = ImagePosition.ImageOnly,
             alignment = TextAnchor.MiddleCenter,
-            clipping = TextClipping.Overflow,
-            padding = new RectOffset(0, 0, 0, 0)
-        };
-
-        settingsButtonStyle = new GUIStyle(topButtonStyle)
-        {
-            contentOffset = useStockSkin ? new Vector2(1, 0) : Vector2.zero
+            padding = new RectOffset(2, 2, 2, 2)
         };
 
         nonWrappingLabelStyle = new GUIStyle(GUI.skin.button)

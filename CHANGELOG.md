@@ -8,17 +8,22 @@
 - Fixed Alt click (copy colours) never enabling the third colour slot.
 
 ### UI
-- Renamed the Stock button to Clear.
-- Parts of the window now de-activate depending on what is selected.
+- Clicking a part that requires a missing recolour mod now offers a download link and its CKAN identifier.
+
+- Added a contextual hotkey hint bar at the bottom of the screen.
 - Added a status/tooltip bar to the bottom of the window.
 - Removed the help panel.
-- Added a contextual hotkey hint bar at the bottom of the screen.
-- Added a stock KSP skin and made it the default setting.
-- Clicking a part that requires a missing recolour mod now offers a download link and its CKAN identifier.
+
 - The selection now glows only when the mouse is over the selection itself, and fades in and out smoothly.
+- Fixed selected parts glowing when the mouse was over the Lazy Painter window and the vessel at the same time.
+
+- Added a stock KSP skin and made it the default setting.
+- Parts of the window now de-activate depending on what is selected.
 - UI state (e.g. colours, slots and colour mode) is now saved.
 - The pause key (Esc by default) now closes Lazy Painter in the editor as well as in flight.
-- Fixed selected parts glowing when the mouse was over the Lazy Painter window and the vessel at the same time.
+- Moved the settings menu.
+- The flight toolbar button setting now takes effect immediately.
+- Renamed the Stock button to Clear.
 - Fixed the red of an invalid hex code spilling onto the rest of the window.
 
 ### Flight

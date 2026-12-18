@@ -15,8 +15,8 @@ public partial class IMGUI
     private static readonly GUIContent paintContent = new ("Paint", paintTooltip);
     private static readonly GUIContent cycleMasksContent = new ("Paint", cycleMasksTooltip);
     private static readonly GUIContent clearContent = new ("Clear", clearTooltip);
-    private static readonly GUIContent closeContent = new ("x", "Close.");
-    private static readonly GUIContent settingsContent = new ("s", "Settings.");
+    private static GUIContent closeContent;
+    private static GUIContent settingsContent;
 
     private static readonly GUIContent[] colourSlotContents =
     [

@@ -6,28 +6,6 @@ public partial class IMGUI
 {
     public static float centeredLabelHeightConstant = 46;
 
-    private void SettingsSection()
-    {
-        GUILayout.BeginVertical(boxStyle);
-        SettingToggle(display255, "Display values from 0 to 255.");
-        SettingToggle(buttonInFlight, "Show flight app button (after scene load).");
-        SettingToggle(useStockSkin, "Use stock skin.");
-        SettingToggle(showHints, "Show hotkey hints.");
-        SettingToggle(centreHints, "Centre hotkey hints.");
-        GUILayout.EndVertical();
-    }
-
-    private void SettingToggle(Setting<bool> setting, string text)
-    {
-        GUILayout.BeginHorizontal();
-        setting.value = GUILayout.Toggle(setting, GUIContent.none, GUILayout.ExpandWidth(false));
-
-        if (GUILayout.Button(text, toggleLabelStyle, GUILayout.MinHeight(GUI.skin.toggle.fixedHeight)))
-            setting.value = !setting;
-
-        GUILayout.EndHorizontal();
-    }
-
     private void DebugSection()
     {
         GUILayout.Label("Selection Debug:");
