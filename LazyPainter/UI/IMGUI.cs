@@ -223,7 +223,7 @@ public partial class IMGUI : MonoBehaviour
         if (GUI.Button(TitleBarButtonRect(1), closeContent, topButtonStyle))
             Close();
 
-        if (GUI.Button(TitleBarButtonRect(2), settingsContent, topButtonStyle))
+        if (GUI.Button(TitleBarButtonRect(2), settingsContent, settingsButtonStyle))
             showSettings = !showSettings;
     }
 
