@@ -6,7 +6,6 @@ public partial class IMGUI
 {
     // Styles.
     private static GUIStyle boxStyle;
-    private static GUIStyle questionStyle;
     private static GUIStyle nonWrappingLabelStyle;
     private static GUIStyle squareButtonStyle;
     private static GUIStyle buttonStyle;
@@ -41,11 +40,6 @@ public partial class IMGUI
             alignment = TextAnchor.MiddleCenter,
             clipping = TextClipping.Overflow,
             padding = new RectOffset(0, 0, 0, 0)
-        };
-
-        questionStyle = new GUIStyle(topButtonStyle)
-        {
-            contentOffset = new Vector2(1, 0)
         };
 
         nonWrappingLabelStyle = new GUIStyle(GUI.skin.button)

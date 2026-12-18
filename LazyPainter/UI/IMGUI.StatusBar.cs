@@ -17,7 +17,6 @@ public partial class IMGUI
     private static readonly GUIContent clearContent = new ("Clear", clearTooltip);
     private static readonly GUIContent closeContent = new ("x", "Close.");
     private static readonly GUIContent settingsContent = new ("s", "Settings.");
-    private static readonly GUIContent helpContent = new ("i", "Help.");
 
     private static readonly GUIContent[] colourSlotContents =
     [

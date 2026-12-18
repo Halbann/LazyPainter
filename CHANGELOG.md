@@ -11,6 +11,7 @@
 - Renamed the Stock button to Clear.
 - Parts of the window now de-activate depending on what is selected.
 - Added a status/tooltip bar to the bottom of the window.
+- Removed the help panel.
 - Added a stock KSP skin and made it the default setting.
 - Clicking a part that requires a missing recolour mod now offers a download link and its CKAN identifier.
 - The selection now glows only when the mouse is over the selection itself, and fades in and out smoothly.

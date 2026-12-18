@@ -27,7 +27,6 @@ public partial class IMGUI : MonoBehaviour
 
     // Show/hide.
     public static readonly Setting<bool> showPresetColours = false;
-    public bool showHelp = false;
     public bool showDebug = false;
     public bool showSettings = false;
 
@@ -184,9 +183,6 @@ public partial class IMGUI : MonoBehaviour
         else if (!WarningSection())
             MainSection();
 
-        if (showHelp)
-            HelpSection();
-
         if (showSettings)
             SettingsSection();
 
@@ -227,16 +223,7 @@ public partial class IMGUI : MonoBehaviour
             Close();
 
         if (GUI.Button(TitleBarButtonRect(2), settingsContent, topButtonStyle))
-        {
             showSettings = !showSettings;
-            showHelp = false;
-        }
-
-        if (GUI.Button(TitleBarButtonRect(3), helpContent, questionStyle))
-        {
-            showHelp = !showHelp;
-            showSettings = false;
-        }
     }
 
     public void AddToolbarButton()
