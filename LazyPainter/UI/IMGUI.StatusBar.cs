@@ -7,11 +7,13 @@ public partial class IMGUI
     private const string primaryColourSlotTooltip = "<b>Left click</b>: edit colour.";
     private const string colourSlotTooltip = primaryColourSlotTooltip + "  <b>Right click</b>: toggle.";
     private const string paintTooltip = "<b>Paint</b>: enable recolouring for selection.";
+    private const string cycleMasksTooltip = "<b>Paint</b>: cycle paint mask for selection.";
     private const string clearTooltip = "<b>Clear</b>: remove paint from selection.";
     private const string nothingSelectedTooltip = "Nothing selected. Left click to select.";
     private const float tooltipLingerSeconds = 0.5f;
 
     private static readonly GUIContent paintContent = new ("Paint", paintTooltip);
+    private static readonly GUIContent cycleMasksContent = new ("Paint", cycleMasksTooltip);
     private static readonly GUIContent clearContent = new ("Clear", clearTooltip);
     private static readonly GUIContent closeContent = new ("x", "Close.");
     private static readonly GUIContent settingsContent = new ("s", "Settings.");

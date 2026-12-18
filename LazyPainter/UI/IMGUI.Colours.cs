@@ -61,7 +61,9 @@ public partial class IMGUI
     {
         GUILayout.BeginHorizontal();
 
-        if (GUILayout.Button(paintContent))
+        bool allPainted = lp.selection.Count > 0 && paintedCount == lp.selection.Count;
+
+        if (GUILayout.Button(allPainted ? cycleMasksContent : paintContent))
             lp.EnableRecolouring(true);
 
         GUIEnabled.Push(paintedCount > 0);
