@@ -40,7 +40,7 @@
 			<Destination>$(KSPBT_ModRoot)/LazyPainter.version</Destination>
 			<KSP_Version>1.12.5</KSP_Version>
 			<KSP_Version_Min>1.10</KSP_Version_Min>
-			<KSP_Version_Max></KSP_Version_Max>
+			<KSP_Version_Max>1.13</KSP_Version_Max>
 		</KSPVersionFile>
 	</ItemGroup>
 	<!-- Packages -->

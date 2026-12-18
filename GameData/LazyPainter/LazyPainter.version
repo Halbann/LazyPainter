@@ -4,5 +4,6 @@
   "DOWNLOAD": "https://github.com/Halbann/LazyPainter/releases",
   "VERSION": "0.5.0.2",
   "KSP_VERSION": "1.12.5",
-  "KSP_VERSION_MIN": "1.10"
+  "KSP_VERSION_MIN": "1.10",
+  "KSP_VERSION_MAX": "1.13"
 }
