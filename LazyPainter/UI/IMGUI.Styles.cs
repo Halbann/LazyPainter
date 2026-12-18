@@ -39,7 +39,8 @@ public partial class IMGUI
         {
             fontSize = 12,
             alignment = TextAnchor.MiddleCenter,
-            clipping = TextClipping.Overflow
+            clipping = TextClipping.Overflow,
+            padding = new RectOffset(0, 0, 0, 0)
         };
 
         questionStyle = new GUIStyle(topButtonStyle)
