@@ -16,8 +16,11 @@ public partial class LazyPainter
 
         if (!enable)
         {
-            foreach (RecolourableSection section in selection)
-                section.Revert();
+            using (QuietLogs.Begin())
+            {
+                foreach (RecolourableSection section in selection)
+                    section.Revert();
+            }
 
             RecolouringChanged?.Invoke();
             return;
@@ -25,14 +28,17 @@ public partial class LazyPainter
 
         // set all selected to recolourable.
 
-        foreach (RecolourableSection section in selection)
+        using (QuietLogs.Begin())
         {
-            if (apply || !section.RecolouringEnabled)
-                section.Enable();
-        }
+            foreach (RecolourableSection section in selection)
+            {
+                if (apply || !section.RecolouringEnabled)
+                    section.Enable();
+            }
 
-        if (enable && apply)
-            ApplyRecolouring();
+            if (enable && apply)
+                ApplyRecolouring();
+        }
 
         RecolouringChanged?.Invoke();
     }
@@ -41,8 +47,11 @@ public partial class LazyPainter
     {
         RecoloringData[] paint = Palette.ToPaint();
 
-        foreach (RecolourableSection section in selection)
-            section?.module.setSectionColors(string.Empty, paint);
+        using (QuietLogs.Begin())
+        {
+            foreach (RecolourableSection section in selection)
+                section?.module.setSectionColors(string.Empty, paint);
+        }
     }
 
     public void Eyedropper(RecolourableSection section)
