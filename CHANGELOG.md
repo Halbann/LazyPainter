@@ -8,7 +8,7 @@
 - Fixed Alt click (copy colours) never enabling the third colour slot.
 
 ### UI
-- Clicking a part that needs a recolour mod that you don't have installed now offers a download link.
+- Clicking a part that requires a missing recolour mod now offers a download link and its CKAN identifier.
 - The glow on selected parts now fades out slowly when the mouse is no longer over the vessel, rather than instantly.
 - UI state (e.g. colours, slots and colour mode) is now saved.
 - The pause key (Esc by default) now closes Lazy Painter in the editor as well as in flight.

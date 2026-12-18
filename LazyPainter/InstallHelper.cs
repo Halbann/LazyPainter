@@ -278,7 +278,7 @@ public class InstallHelper : MonoBehaviour
 
         if (hasURL)
         {
-            horizontal.Add(new DialogGUIButton(hasCKAN ? "Manual" : "Download", () =>
+            horizontal.Add(new DialogGUIButton("Download", () =>
             {
                 Application.OpenURL(recolour.URL);
                 installedThisSession.Add(recolour.name);
@@ -289,6 +289,12 @@ public class InstallHelper : MonoBehaviour
         firstRow.stretchWidth = true;
         vertical.Add(firstRow);
         horizontal.Clear();
+
+        if (hasCKAN)
+        {
+            string ckanNote = $"{(hasURL ? "Also on" : "On")} CKAN as {recolour.CKAN}";
+            vertical.Add(new DialogGUILabel($"<align=center><size=85%><color=#B4B4B4>{ckanNote}</color></size></align>", true));
+        }
 
         // Divider.
 
