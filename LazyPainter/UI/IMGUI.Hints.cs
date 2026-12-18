@@ -16,6 +16,7 @@ public partial class IMGUI
     private const float hintSeparatorMargin = 10f;
     private const float hintSeparatorWidth = 1f;
     private const int maxHintItems = 24;
+    private const float hintSettleSeconds = 0.2f;
 
     private static readonly Color separatorColour = new (1f, 1f, 1f, 0.25f);
 
@@ -58,6 +59,9 @@ public partial class IMGUI
     private readonly HintItem[] hintItems = new HintItem[maxHintItems];
     private int hintItemCount;
     private int hintKey = -1;
+    private Hover hintHover;
+    private Hover pendingHover;
+    private float pendingHoverTime;
     private float hintWidth;
     private int keyItemStart;
     private float clickBoxWidth;
@@ -141,9 +145,11 @@ public partial class IMGUI
 
     private void UpdateHints()
     {
+        SettleHintHover();
+
         Mod mods = Modifiers.Current;
-        ClickAction click = lp.Resolve(mods);
-        ClickAction doubleClick = lp.Resolve(mods, doubleClick: true);
+        ClickAction click = lp.Resolve(mods, hintHover);
+        ClickAction doubleClick = lp.Resolve(mods, hintHover, doubleClick: true);
         int key = HintKey(mods, click, doubleClick);
 
         if (key == hintKey)
@@ -163,12 +169,27 @@ public partial class IMGUI
             hintWidth = clickBoxWidth;
     }
 
+    private void SettleHintHover()
+    {
+        Hover live = lp.hover;
+        float now = Time.realtimeSinceStartup;
+
+        if (live.overUI != pendingHover.overUI || live.part != pendingHover.part || live.section != pendingHover.section)
+        {
+            pendingHover = live;
+            pendingHoverTime = now;
+        }
+
+        if (hintHover.part == null || now - pendingHoverTime >= hintSettleSeconds)
+            hintHover = pendingHover;
+    }
+
     private int HintKey(Mod mods, ClickAction click, ClickAction doubleClick)
     {
         int key = (int)mods | (int)click << 3 | (int)doubleClick << 8;
 
         for (int i = 0; i < hintModifiers.Length; i++)
-            key |= (int)lp.Resolve(mods | hintModifiers[i]) << (13 + i * 5);
+            key |= (int)lp.Resolve(mods | hintModifiers[i], hintHover) << (13 + i * 5);
 
         return key;
     }
@@ -204,7 +225,7 @@ public partial class IMGUI
             if (mods.HasFlag(mod))
                 continue;
 
-            ClickAction action = lp.Resolve(mods | mod);
+            ClickAction action = lp.Resolve(mods | mod, hintHover);
 
             if (action != click && action != ClickAction.None)
                 AddPair(modifierCaps[i], actionHints[(int)action]);

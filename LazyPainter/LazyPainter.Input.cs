@@ -55,24 +55,27 @@ public partial class LazyPainter
         return doubleClick;
     }
 
-    public ClickAction Resolve(Mod mods, bool doubleClick = false)
+    public ClickAction Resolve(Mod mods, bool doubleClick = false) =>
+        Resolve(mods, hover, doubleClick);
+
+    public ClickAction Resolve(Mod mods, Hover target, bool doubleClick = false)
     {
-        if (hover.overUI)
+        if (target.overUI)
             return ClickAction.None;
 
-        if (hover.part == null)
+        if (target.part == null)
             return mods.HasFlag(Mod.Shift) || selection.Count == 0 ? ClickAction.None : ClickAction.Clear;
 
         if (mods == (Mod.Shift | Mod.Alt))
             return ClickAction.AddBranch;
 
-        if (hover.recolourable == null)
+        if (target.recolourable == null)
             return ClickAction.ExplainUnpaintable;
 
-        if (hover.section == null)
+        if (target.section == null)
             return ClickAction.None;
 
-        return ResolveSection(hover.section, mods, doubleClick);
+        return ResolveSection(target.section, mods, doubleClick);
     }
 
     private ClickAction ResolveSection(RecolourableSection section, Mod mods, bool doubleClick)
