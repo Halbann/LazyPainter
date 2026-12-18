@@ -12,6 +12,8 @@ public partial class IMGUI
         SettingToggle(display255, "Display values from 0 to 255.");
         SettingToggle(buttonInFlight, "Show flight app button (after scene load).");
         SettingToggle(useStockSkin, "Use stock skin.");
+        SettingToggle(showHints, "Show hotkey hints.");
+        SettingToggle(centreHints, "Centre hotkey hints.");
         GUILayout.EndVertical();
     }
 

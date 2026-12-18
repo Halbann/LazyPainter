@@ -70,17 +70,7 @@ public partial class LazyPainter : MonoBehaviour
             return;
 
         HandleInput();
-        GlowSelection(!imgui.MouseOverUI() && MouseOverSelection());
-    }
-
-    private bool MouseOverSelection()
-    {
-        Part part = Mouse.HoveredPart;
-
-        if (part == null || !allRecolourables.TryGetValue(part, out RecolourablePart recolourable))
-            return false;
-
-        return recolourable.GetSection(out RecolourableSection section) && selection.Contains(section);
+        GlowSelection(hover.section != null && selection.Contains(hover.section));
     }
 
     private void GlowSelection(bool mouseOver)

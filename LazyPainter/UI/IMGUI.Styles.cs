@@ -79,6 +79,7 @@ public partial class IMGUI
             richText = true
         };
 
+        InitHintStyles();
         SizeHexBlock();
     }
 

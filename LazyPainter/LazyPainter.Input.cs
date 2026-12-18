@@ -8,8 +8,12 @@ public partial class LazyPainter
     private const float doubleClickTime = 0.2f;
     private float lastClickTime = 0;
 
+    public Hover hover;
+
     private void HandleInput()
     {
+        hover = FindHover();
+
         if (Input.GetKeyDown(KeyCode.A) && Input.GetKey(KeyCode.LeftControl))
         {
             selection.SelectAll();
@@ -17,73 +21,104 @@ public partial class LazyPainter
             return;
         }
 
-        if (!Input.GetMouseButtonUp(0) || imgui.MouseOverUI() || EventSystem.current.IsPointerOverGameObject())
+        if (!Input.GetMouseButtonUp(0) || hover.overUI)
             return;
+
+        Perform(Resolve(Modifiers.Current, IsDoubleClick()));
+    }
+
+    private Hover FindHover()
+    {
+        if (imgui.MouseOverUI() || EventSystem.current.IsPointerOverGameObject())
+            return new Hover(true, null, null, null);
 
         Part part = Mouse.HoveredPart;
+        RecolourableSection section = null;
 
-        if (part != null)
-            ClickPart(part);
-        else if (!Modifiers.Current.HasFlag(Mod.Shift))
-            selection.Clear();
+        if (part != null && allRecolourables.TryGetValue(part, out RecolourablePart recolourable))
+            recolourable.GetSection(out section);
+        else
+            recolourable = null;
+
+        return new Hover(false, part, recolourable, section);
     }
 
-    private void ClickPart(Part part)
+    private bool IsDoubleClick()
     {
-        if (Modifiers.Current == (Mod.Shift | Mod.Alt))
-        {
-            selection.AddBranch(part);
-            return;
-        }
+        if (hover.section == null)
+            return false;
 
-        if (!allRecolourables.TryGetValue(part, out RecolourablePart recolourable))
-        {
-            InstallHelper.Instance.WhyPartNotRecolourable(part);
-            StartCoroutine(CoFlashPartHighlightInOut(part, Color.red, 1f / 3f, 1f / 3f, 3f));
-            return;
-        }
-
-        recolourable.GetSection(out RecolourableSection section);
-
-        if (section != null)
-            ClickSection(section);
-    }
-
-    private void ClickSection(RecolourableSection section)
-    {
         float now = Time.realtimeSinceStartup;
         bool doubleClick = now - lastClickTime < doubleClickTime;
         lastClickTime = now;
 
-        switch (Modifiers.Current)
+        return doubleClick;
+    }
+
+    public ClickAction Resolve(Mod mods, bool doubleClick = false)
+    {
+        if (hover.overUI)
+            return ClickAction.None;
+
+        if (hover.part == null)
+            return mods.HasFlag(Mod.Shift) || selection.Count == 0 ? ClickAction.None : ClickAction.Clear;
+
+        if (mods == (Mod.Shift | Mod.Alt))
+            return ClickAction.AddBranch;
+
+        if (hover.recolourable == null)
+            return ClickAction.ExplainUnpaintable;
+
+        if (hover.section == null)
+            return ClickAction.None;
+
+        return ResolveSection(hover.section, mods, doubleClick);
+    }
+
+    private ClickAction ResolveSection(RecolourableSection section, Mod mods, bool doubleClick)
+    {
+        bool selected = selection.Contains(section);
+
+        return mods switch
         {
-            case Mod.None when selection.Count == 1 && selection.Contains(section):
-                selection.AddPart(section.host);
-                break;
-            case Mod.Shift when doubleClick && !section.host.simple:
-                selection.TogglePart(section);
-                break;
-            case Mod.Shift:
-                selection.Toggle(section);
-                break;
-            case Mod.Ctrl:
-                selection.ToggleMatchingName(section);
-                break;
-            case Mod.Ctrl | Mod.Shift:
-                selection.ToggleMatchingName(section, additive: true);
-                break;
-            case Mod.Ctrl | Mod.Alt:
-                selection.ToggleMatchingColour(section);
-                break;
-            case Mod.Ctrl | Mod.Alt | Mod.Shift:
-                selection.ToggleMatchingColour(section, additive: true);
-                break;
-            case Mod.Alt:
-                Eyedropper(section);
-                break;
-            default:
-                selection.SelectOnly(section);
-                break;
+            Mod.None when selected && selection.Count == 1 && !section.host.simple => ClickAction.SelectPart,
+            Mod.Shift when doubleClick && !section.host.simple => ClickAction.TogglePart,
+            Mod.Shift => selected ? ClickAction.RemoveSection : ClickAction.AddSection,
+            Mod.Ctrl => selected ? ClickAction.RemoveIdentical : ClickAction.SelectIdentical,
+            Mod.Ctrl | Mod.Shift => selected ? ClickAction.RemoveIdentical : ClickAction.AddIdentical,
+            Mod.Ctrl | Mod.Alt => selected ? ClickAction.RemoveSameColour : ClickAction.SelectSameColour,
+            Mod.Ctrl | Mod.Alt | Mod.Shift => selected ? ClickAction.RemoveSameColour : ClickAction.AddSameColour,
+            Mod.Alt => ClickAction.CopyColours,
+            _ => ClickAction.SelectSection
+        };
+    }
+
+    private void Perform(ClickAction action)
+    {
+        RecolourableSection section = hover.section;
+
+        switch (action)
+        {
+            case ClickAction.Clear: selection.Clear(); break;
+            case ClickAction.SelectSection: selection.SelectOnly(section); break;
+            case ClickAction.SelectPart: selection.AddPart(section.host); break;
+            case ClickAction.AddSection or ClickAction.RemoveSection: selection.Toggle(section); break;
+            case ClickAction.TogglePart: selection.TogglePart(section); break;
+            case ClickAction.SelectIdentical: selection.SelectMatchingName(section, additive: false); break;
+            case ClickAction.AddIdentical: selection.SelectMatchingName(section, additive: true); break;
+            case ClickAction.RemoveIdentical: selection.RemoveMatchingName(section); break;
+            case ClickAction.SelectSameColour: selection.SelectMatchingColour(section, additive: false); break;
+            case ClickAction.AddSameColour: selection.SelectMatchingColour(section, additive: true); break;
+            case ClickAction.RemoveSameColour: selection.RemoveMatchingColour(section); break;
+            case ClickAction.AddBranch: selection.AddBranch(hover.part); break;
+            case ClickAction.CopyColours: Eyedropper(section); break;
+            case ClickAction.ExplainUnpaintable: ExplainUnpaintable(hover.part); break;
         }
+    }
+
+    private void ExplainUnpaintable(Part part)
+    {
+        InstallHelper.Instance.WhyPartNotRecolourable(part);
+        StartCoroutine(CoFlashPartHighlightInOut(part, Color.red, 1f / 3f, 1f / 3f, 3f));
     }
 }

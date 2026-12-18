@@ -110,30 +110,42 @@ public class Selection
         Changed?.Invoke();
     }
 
-    public void ToggleMatchingName(RecolourableSection section, bool additive = false) =>
-        ToggleMatching(section, s => s.code.Equals(section.code, StringComparison.OrdinalIgnoreCase), additive);
+    public void SelectMatchingName(RecolourableSection section, bool additive) =>
+        SelectMatching(MatchingName(section), additive);
 
-    public void ToggleMatchingColour(RecolourableSection section, bool additive = false)
+    public void RemoveMatchingName(RecolourableSection section) =>
+        RemoveMatching(MatchingName(section));
+
+    public void SelectMatchingColour(RecolourableSection section, bool additive) =>
+        SelectMatching(MatchingColour(section), additive);
+
+    public void RemoveMatchingColour(RecolourableSection section) =>
+        RemoveMatching(MatchingColour(section));
+
+    private void SelectMatching(Predicate<RecolourableSection> match, bool additive)
+    {
+        if (!additive)
+            selected.Clear();
+
+        Add(all.FindAll(match));
+        Changed?.Invoke();
+    }
+
+    private void RemoveMatching(Predicate<RecolourableSection> match)
+    {
+        Remove(all.FindAll(s => selected.Contains(s) && match(s)));
+        Changed?.Invoke();
+    }
+
+    private static Predicate<RecolourableSection> MatchingName(RecolourableSection section) =>
+        s => s.code.Equals(section.code, StringComparison.OrdinalIgnoreCase);
+
+    private static Predicate<RecolourableSection> MatchingColour(RecolourableSection section)
     {
         bool painted = section.RecolouringEnabled;
         RecoloringData colour = PrimaryColour(section);
 
-        ToggleMatching(section, s => s.RecolouringEnabled == painted && (!painted || PrimaryColour(s).IsEqual(colour)), additive);
-    }
-
-    private void ToggleMatching(RecolourableSection section, Predicate<RecolourableSection> match, bool additive)
-    {
-        if (selected.Contains(section))
-            Remove(all.FindAll(s => selected.Contains(s) && match(s)));
-        else
-        {
-            if (!additive)
-                selected.Clear();
-
-            Add(all.FindAll(match));
-        }
-
-        Changed?.Invoke();
+        return s => s.RecolouringEnabled == painted && (!painted || PrimaryColour(s).IsEqual(colour));
     }
 
     private static RecoloringData PrimaryColour(RecolourableSection section) =>

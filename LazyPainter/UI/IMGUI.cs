@@ -164,6 +164,7 @@ public partial class IMGUI : MonoBehaviour
 
         GUISkin previousSkin = BeginSkin();
         windowRect = GUILayout.Window(windowID, windowRect, FillWindow, windowTitle, GUILayout.Height(1), GUILayout.Width(windowWidth), GUILayout.MaxWidth(windowWidth));
+        HintBar();
         GUI.skin = previousSkin;
 
         windowPosition.value = windowRect.position;
