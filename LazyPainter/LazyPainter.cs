@@ -18,7 +18,7 @@ public partial class LazyPainter : MonoBehaviour
 
     public IMGUI imgui;
     private bool openOnStart = false;
-    private float lastMouseOverVesselTime = 0;
+    private float lastMouseOverSelectionTime = 0;
     public float fadeGlowDuration = 0.15f;
     public float fadeGlowAfterSeconds = 0.7f; // How long 
 
@@ -67,15 +67,25 @@ public partial class LazyPainter : MonoBehaviour
             return;
 
         HandleInput();
-        MouseOverVessel(Mouse.HoveredPart != null && !imgui.MouseOverUI());
+        GlowSelection(!imgui.MouseOverUI() && MouseOverSelection());
     }
 
-    private void MouseOverVessel(bool over)
+    private bool MouseOverSelection()
     {
-        if (over)
-            lastMouseOverVesselTime = Time.realtimeSinceStartup;
+        Part part = Mouse.HoveredPart;
 
-        float glow = 1f - Mathf.InverseLerp(fadeGlowAfterSeconds, fadeGlowDuration + fadeGlowAfterSeconds, Time.realtimeSinceStartup - lastMouseOverVesselTime);
+        if (part == null || !allRecolourables.TryGetValue(part, out RecolourablePart recolourable))
+            return false;
+
+        return recolourable.GetSection(out RecolourableSection section) && selection.Contains(section);
+    }
+
+    private void GlowSelection(bool mouseOver)
+    {
+        if (mouseOver)
+            lastMouseOverSelectionTime = Time.realtimeSinceStartup;
+
+        float glow = 1f - Mathf.InverseLerp(fadeGlowAfterSeconds, fadeGlowDuration + fadeGlowAfterSeconds, Time.realtimeSinceStartup - lastMouseOverSelectionTime);
 
         foreach (RecolourableSection section in selection)
             section.Glow(glow);

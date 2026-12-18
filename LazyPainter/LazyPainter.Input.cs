@@ -13,7 +13,7 @@ public partial class LazyPainter
         if (Input.GetKeyDown(KeyCode.A) && Input.GetKey(KeyCode.LeftControl))
         {
             selection.SelectAll();
-            lastMouseOverVesselTime = Time.realtimeSinceStartup;
+            lastMouseOverSelectionTime = Time.realtimeSinceStartup;
             return;
         }
 
