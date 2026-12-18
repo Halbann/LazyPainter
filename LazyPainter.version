@@ -1,8 +1,5 @@
 {
   "NAME": "LazyPainter",
   "URL": "https://raw.githubusercontent.com/Halbann/LazyPainter/main/GameData/LazyPainter/LazyPainter.version",
-  "DOWNLOAD": "https://github.com/Halbann/LazyPainter/releases",
-  "KSP_VERSION": "1.12",
-  "KSP_VERSION_MIN": "1.12",
-  "KSP_VERSION_MAX": "1.12"
+  "DOWNLOAD": "https://github.com/Halbann/LazyPainter/releases"
 }

@@ -36,8 +36,11 @@
 	</ItemGroup>
 	<!-- Version Files -->
 	<ItemGroup>
-		<KSPVersionFile Include="LazyPainter.version">
+		<KSPVersionFile Include="$(RepoRoot)LazyPainter.version">
 			<Destination>$(KSPBT_ModRoot)/LazyPainter.version</Destination>
+			<KSP_Version>1.12.5</KSP_Version>
+			<KSP_Version_Min>1.10</KSP_Version_Min>
+			<KSP_Version_Max></KSP_Version_Max>
 		</KSPVersionFile>
 	</ItemGroup>
 	<!-- Packages -->
@@ -55,7 +58,7 @@
 		<Copy SourceFiles="$(RepoRoot)CHANGELOG.md" DestinationFiles="$(KSPBT_ModRoot)Changelog.txt" />
 	</Target>
 	<!-- Copy mod folder to game -->
-	<Target Name="CopyToGame" AfterTargets="Build">
+	<Target Name="CopyToGame" AfterTargets="KSPBT_GenerateVersionFile">
 		<ItemGroup>
 			<ModFiles Include="$(KSPBT_ModRoot)\**\*" />
 		</ItemGroup>
