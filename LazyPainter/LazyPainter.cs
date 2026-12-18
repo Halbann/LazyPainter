@@ -19,6 +19,7 @@ public partial class LazyPainter : MonoBehaviour
     public IMGUI imgui;
     private bool openOnStart = false;
     private float lastMouseOverSelectionTime = 0;
+    private float glow = 0;
     public float fadeGlowDuration = 0.15f;
     public float fadeGlowAfterSeconds = 0.7f; // How long 
 
@@ -85,7 +86,8 @@ public partial class LazyPainter : MonoBehaviour
         if (mouseOver)
             lastMouseOverSelectionTime = Time.realtimeSinceStartup;
 
-        float glow = 1f - Mathf.InverseLerp(fadeGlowAfterSeconds, fadeGlowDuration + fadeGlowAfterSeconds, Time.realtimeSinceStartup - lastMouseOverSelectionTime);
+        bool lit = Time.realtimeSinceStartup - lastMouseOverSelectionTime < fadeGlowAfterSeconds;
+        glow = Mathf.MoveTowards(glow, lit ? 1f : 0f, Time.unscaledDeltaTime / fadeGlowDuration);
 
         foreach (RecolourableSection section in selection)
             section.Glow(glow);
