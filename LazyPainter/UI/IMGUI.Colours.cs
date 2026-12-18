@@ -79,10 +79,12 @@ public partial class IMGUI
     private void ColourSlots()
     {
         int oldSlot = Palette.editingSlot;
+        ChangeCheck.Begin();
         Palette.editingSlot.value = GUILayout.SelectionGrid(Palette.editingSlot, colourSlotContents, Palette.SlotCount, GUILayout.Height(50));
+        bool clicked = ChangeCheck.End();
         Rect grid = GUILayoutUtility.GetLastRect();
 
-        if (GUI.changed && Palette.editingSlot != 0)
+        if (clicked && Palette.editingSlot != 0)
             ClickColourSlot(oldSlot);
 
         if (Event.current.type == EventType.Repaint)
@@ -184,22 +186,43 @@ public partial class IMGUI
         GUILayout.Space(3);
         GUILayout.Label(name, GUILayout.Width(70));
 
-        float old = setting;
-
         // Slider
-        setting = (float)Math.Round(GUILayout.HorizontalSlider(setting, min, max), 3);
+        update |= EditSlider(ref setting, min, max);
 
         // Box
-        string text = GUILayout.TextField((setting * scalar).ToString(scalar > 1 ? "N0" : "N2"), textBoxStyle, GUILayout.Width(windowWidth / 8));
-        if (float.TryParse(text, out float result))
-            setting = (float)Math.Round(result / scalar, 3);
-        else if (text == "")
-            setting = 0;
-
-        update = update || (old != setting);
+        update |= EditNumberBox(ref setting, scalar);
 
         GUILayout.Space(3);
         GUILayout.EndHorizontal();
+    }
+
+    private static bool EditSlider(ref float value, float min, float max)
+    {
+        ChangeCheck.Begin();
+        float slid = GUILayout.HorizontalSlider(value, min, max);
+
+        if (!ChangeCheck.End())
+            return false;
+
+        value = (float)Math.Round(slid, 3);
+
+        return true;
+    }
+
+    private static bool EditNumberBox(ref float value, float scalar)
+    {
+        ChangeCheck.Begin();
+        string text = GUILayout.TextField((value * scalar).ToString(scalar > 1 ? "N0" : "N2"), textBoxStyle, GUILayout.Width(windowWidth / 8));
+
+        if (!ChangeCheck.End())
+            return false;
+
+        if (float.TryParse(text, out float result))
+            value = (float)Math.Round(result / scalar, 3);
+        else if (text == "")
+            value = 0;
+
+        return true;
     }
 
     #region Hex
