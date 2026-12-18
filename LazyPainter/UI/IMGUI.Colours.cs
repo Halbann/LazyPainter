@@ -64,8 +64,12 @@ public partial class IMGUI
         if (GUILayout.Button(paintContent))
             lp.EnableRecolouring(true);
 
+        GUIEnabled.Push(paintedCount > 0);
+
         if (GUILayout.Button(clearContent))
             lp.EnableRecolouring(false);
+
+        GUIEnabled.Pop();
 
         GUILayout.EndHorizontal();
     }
