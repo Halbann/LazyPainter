@@ -93,18 +93,73 @@
             "AoATech/",
             "DaMichel/AeroRadial/",
             "BonVoyage/",
-            "KerbalHacks/WrapperTank/",
             "NEBULA/EVAHandRailsPack/",
             "JoolianDiscovery/",
             "KerbalEngineer/",
             "PlanetaryBaseInc/",
-            "PhantomAerospace/",
             "NecroBones/SeaDragon/",
             "Benjee10_stowaway/"
         ],
+        "parts": [
+            "AoA_BroncoCpit", "AoA_cobraCockpit", "AoA_droneThree", "AoA_droneTwo", "AoA_falkenDroneS",
+            "AoA_falkenTwo", "AoA_FlyPit", "AoA_Hornet", "AoA_Mk22Vector", "AoA_PAKFA", "AoA_Rafale",
+            "AoA_sixtwofiveNC", "AoA_SkuCockpit", "AoA_TucanCpit", "AoAero_ADVfin", "AoAero_TESTFin",
+            "Benjee10_stowaway_NoseCone", "Benjee10_stowaway_Pod", "Benjee10_stowaway_tether0625",
+            "Benjee10_stowaway_tether125", "Benjee10_stowaway_tether250", "BonVoyageModule", "CRY-5000Freezer",
+            "DF_Glykerol_Tank", "DM-RFC", "DM-RTG", "Engineer7500", "EngineerChip", "JoolianBoomTank1",
+            "JoolianBoomTank2", "JoolianBoomTank3", "JoolianCommBox", "joolianCommTower", "JoolianDiscPod",
+            "JoolianEngine", "JoolianKALcore", "JoolianMainTank", "joolianMonolith", "JoolianSystems",
+            "KKAOSS_adapter_base_to_MK2_g", "KKAOSS_adapter_base_to_Size1_g", "KKAOSS_adapter_g",
+            "KKAOSS_airlock_end_g", "KKAOSS_airlock_mid_g", "KKAOSS_Automatic_Control_g", "KKAOSS_base_bicupler",
+            "KKAOSS_base_heatshield", "KKAOSS_base_separator", "KKAOSS_base_tricupler", "KKAOSS_Battery_Tank",
+            "KKAOSS_Central_Hub", "KKAOSS_Centrifuge", "KKAOSS_Control_g", "KKAOSS_corridor_4",
+            "KKAOSS_corridor_6", "KKAOSS_CrossSection_g", "KKAOSS_Cupola_g", "KKAOSS_dock_gangway",
+            "KKAOSS_dock_habitat", "KKAOSS_drill", "KKAOSS_engine_g", "KKAOSS_Flatbed", "KKAOSS_Fuel_Tank",
+            "KKAOSS_Fuel_Tank_small", "KKAOSS_Fuelcell_Tank", "KKAOSS_gangway_2_adapter",
+            "KKAOSS_gangway_airlock", "KKAOSS_gangway_end", "KKAOSS_garage_adapter_g_2",
+            "KKAOSS_garage_adapter_size3_g", "KKAOSS_garage_cover_g_2", "KKAOSS_garage_decoupler_g",
+            "KKAOSS_garage_front_g_2", "KKAOSS_garage_side_g_2", "KKAOSS_garage_struct_g_2",
+            "KKAOSS_Greenhouse_g", "KKAOSS_Habitat_MK1_g", "KKAOSS_Habitat_MK2_g", "KKAOSS_INV_FuelTank",
+            "KKAOSS_INV_FuelTank_2", "KKAOSS_INV_FuelTank_small", "KKAOSS_INV_FuelTank_small_2",
+            "KKAOSS_INV_Tank", "KKAOSS_INV_Tank_big", "KKAOSS_ISRU_g", "KKAOSS_KIS_Tank", "KKAOSS_KIS_Tank_big",
+            "KKAOSS_Landing_Control_g", "KKAOSS_Landing_Gear2_g", "KKAOSS_Landing_Leg2_g", "KKAOSS_Landing_Leg_g",
+            "KKAOSS_Launchpad", "KKAOSS_Liquid_Fuel_Tank", "KKAOSS_LS_container_air_scrubber",
+            "KKAOSS_LS_container_algae", "KKAOSS_LS_container_fertilizer_big",
+            "KKAOSS_LS_container_fertilizer_small", "KKAOSS_LS_container_greenhouse",
+            "KKAOSS_LS_container_mulch_big", "KKAOSS_LS_container_mulch_small", "KKAOSS_LS_container_USILS_big",
+            "KKAOSS_LS_container_USILS_noms_big", "KKAOSS_LS_container_USILS_noms_small",
+            "KKAOSS_LS_container_USILS_recycler", "KKAOSS_LS_container_USILS_small",
+            "KKAOSS_LS_container_water_big", "KKAOSS_LS_container_water_small",
+            "KKAOSS_LS_container_waterpurifier", "KKAOSS_LS_drill_water", "KKAOSS_MetalOreDrill",
+            "KKAOSS_Nuclear_Fuel", "KKAOSS_Nuclear_Reactor", "KKAOSS_Ore_Tank", "KKAOSS_PartRecycler",
+            "KKAOSS_RCS_Tank", "KKAOSS_Rocket_Fuel_Tank", "KKAOSS_Science_g", "KKAOSS_ScienceJr_Tank",
+            "KKAOSS_ScrapMetal", "KKAOSS_Service_g", "KKAOSS_Small_Ore_Tank", "KKAOSS_small_Rocket_Fuel_Tank",
+            "KKAOSS_Smelter", "KKAOSS_Storage_End_Cap_Storage", "KKAOSS_Storage_g", "KKAOSS_Storage_Metal",
+            "KKAOSS_Storage_MetalOre", "KKAOSS_Storage_mid_g", "KKAOSS_Storage_mini_g",
+            "KKAOSS_Storage_RocketParts", "KKAOSS_Storage_size2_m", "KKAOSS_Storage_size2_s",
+            "KKAOSS_USI_Recicler_g", "KKAOSS_Water_OrbitalScanner", "KKAOSS_Water_SurfaceScanner",
+            "KKAOSS_Workshop", "KKAOSS_Xenon_Tank", "sea-engineStage1", "sea-engineStage2", "sea-engineTVC",
+            "sea-fairing23m", "sea-tankBallast", "sea-tankStage1", "sea-tankStage2", "sea-tankStage3"
+        ],
         "name": "Project Felota Recolour",
         "CKAN": "",
-        "URL": "https://github.com/UncleMateo/ProjectFelota"
+        "URL": "https://forum.kerbalspaceprogram.com/topic/225789-112x-the-felota-project-a-collection-of-textures-unlimited-recolor-depots-turds/"
+    },
+    {
+        "parts": [
+            "WrapperCap", "WrapperTank", "WrapperTankBracelet", "WrapperTankLong", "WrapperTankWristband"
+        ],
+        "name": "Droptank Wrapper Recolour",
+        "CKAN": "KerbalHacksDroptankWrapperRecolor",
+        "URL": "https://spacedock.info/mod/3755/Kerbal%20Hacks:%20Droptank%20%22Wrapper%22%20Recolor%20(Project%20Felota)%20"
+    },
+    {
+        "parts": [
+            "TAL_Radial_Experiment_Storage_Container"
+        ],
+        "name": "Radial Experiment Storage Container Recolour",
+        "CKAN": "RadialExperimentStorageContainerRecolor",
+        "URL": "https://spacedock.info/mod/3754/Radial%20Experiment%20Storage%20Container%20Recolor%20(Project%20Felota)"
     },
     {
         "modRoot": "ExtraDockingPorts/",
@@ -180,6 +235,32 @@
     },
     {
         "modRoot": "MagicSmokeIndustries/",
+        "parts": [
+            "IR_Adapter_0625ToTrussLarge", "IR_Adapter_0625ToTrussSmall", "IR_Adapter_0625ToTubeLarge",
+            "IR_Adapter_TrussLargeToTrussSmall", "IR_Adapter_TrussLargeToTubeLarge",
+            "IR_Adapter_TrussSmallToTubeSmall", "IR_Adapter_TubeLargeToTrussSmall",
+            "IR_Adapter_TubeLargeToTubeSmall", "IR_Adaptron_Basic_v3", "IR_Adaptron_Offset_v3",
+            "IR_AthleteTruss_0m625", "IR_AthleteTruss_1m875", "IR_AthleteTruss_4m375", "IR_Camera",
+            "IR_DockingPort", "IR_Extendatron_Basic_v3", "IR_Extendatron_BasicHalf_v3", "IR_Extendatron_Right_v3",
+            "IR_Extendatron_RightHalf_v3", "IR_Extendatron_Stackable_v3", "IR_Extendatron_StackableHalf_v3",
+            "IR_Foldatron_Basic_v3", "IR_Foldatron_Extended_v3", "IR_Foldatron_Hinge_v3", "IR_Foldatron_Inset_v3",
+            "IR_Foldatron_InsetEnd_v3", "IR_Foldatron_InsetTwist_v3", "IR_Foldatron_Mini_v3",
+            "IR_Foldatron_Offset_v3", "IR_Foldatron_OffsetMini_v3", "IR_LandingFoot", "IR_LargeSuspension",
+            "IR_Pivotron_Basic_v3", "IR_Pivotron_Hinge_Basic_v3", "IR_Pivotron_Hinge_Flat_v3",
+            "IR_Pivotron_OneTwenty_v3", "IR_Pivotron_RangeNinety_v3", "IR_Pivotron_Sixty_v3",
+            "IR_Pivotron_Uncontrolled_v3", "IR_RailExtendatron", "IR_RailGantry_Long", "IR_RailGantry_Short",
+            "IR_RailHinge_Long", "IR_RailHinge_Short", "IR_RailLiftatron_Long", "IR_RailLiftatron_Short",
+            "IR_RailPivotron_Long", "IR_RailPivotron_Short", "IR_RailRotatron_Long", "IR_RailRotatron_Short",
+            "IR_RailSlidertron_Long", "IR_RailSlidertron_Short", "IR_Rotatron_Basic_v3",
+            "IR_Rotatron_Bearing_Basic_v3", "IR_Rotatron_Bearing_Hub_v3", "IR_Rotatron_Bearing_Uncontrolled_v3",
+            "IR_Rotatron_OffAxis_v3", "IR_Rotatron_Parallel_v3", "IR_Rotatron_Right_v3",
+            "IR_Rotatron_Uncontrolled_v3", "IR_Segment_TrussLarge_1m25", "IR_Segment_TrussLarge_2m50",
+            "IR_Segment_TrussLarge_5m00", "IR_Segment_TrussSmall_0m625", "IR_Segment_TrussSmall_1m25",
+            "IR_Segment_TrussSmall_2m50", "IR_Segment_TubeLarge_1m25", "IR_Segment_TubeLarge_2m50",
+            "IR_Segment_TubeLarge_5m00", "IR_Segment_TubeSmall_0m625", "IR_Segment_TubeSmall_1m25",
+            "IR_Segment_TubeSmall_2m50", "IR_SmallSuspension", "IR_StrutDecoupler_Large",
+            "IR_StrutDecoupler_Small", "ModuleIRSurfaceSampler"
+        ],
         "name": "Infernal Robotics Recolour",
         "CKAN": "RecolorCollection-InfernalRoboticsNext",
         "URL": "https://spacedock.info/mod/4373/TURDconfigs%20for%20IR%20robotics"
@@ -237,5 +318,23 @@
         "name": "Structural Tubing Recolour",
         "CKAN": "",
         "URL": "https://drive.google.com/file/d/1inq3uHbK0Neu1Sm7mps06iyNHasybPpu/view"
+    },
+    {
+        "parts": [
+            "B9_Aero_Wing_ControlSurface_SH_4mProcedural", "pCtrlSrf1", "ProceduralAllMovingWing",
+            "Proceduralwing2", "Proceduralwing2EndPiece", "Proceduralwing4", "ProceduralwingBac9",
+            "ProceduralwingSPP"
+        ],
+        "name": "Procedural Wings Recolour",
+        "CKAN": "",
+        "URL": "https://drive.google.com/file/d/1936dZkTLyZpq5Kesq0kMECOdxG9wJJ4D/view"
+    },
+    {
+        "parts": [
+            "B9_Aero_Wing_Procedural_TypeA", "B9_Aero_Wing_Procedural_TypeB", "B9_Aero_Wing_Procedural_TypeC"
+        ],
+        "name": "B9 Procedural Wings Recolour",
+        "CKAN": "",
+        "URL": "https://drive.google.com/file/d/10sKxZ3glSE8qPNwxKBhqAq3btMsdjhKS/view"
     }
 ]
