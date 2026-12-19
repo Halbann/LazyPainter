@@ -9,6 +9,7 @@
 
 ### UI
 - Clicking a part that requires a missing recolour mod now offers a download link and its CKAN identifier.
+- Added about 30 more recolour mods to the missing recolour registry, including Near Future, Tantares, Project Felota, Sierra and the OPT, Mk2, Mk3 and MKIV recolours.
 
 - Added a contextual hotkey hint bar at the bottom of the screen.
 - Added a status/tooltip bar to the bottom of the window.

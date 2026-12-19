@@ -46,7 +46,196 @@
             "KerbalField/"
         ],
         "name": "BDA Associated Recolour",
-        "CKAN": "TURD-BDArmory",
+        "CKAN": "TURD-BDAssociated",
         "URL": "https://github.com/KerbalPowers/TURD-BDArmory/releases"
+    },
+    {
+        "modRoot": "NMB/",
+        "name": "NMB Recolour",
+        "CKAN": "TURD-NMB",
+        "URL": "https://github.com/Spartwo/TURD-Sierra/releases"
+    },
+    {
+        "modRoot": "NeistAir/",
+        "name": "NeistAir Recolour",
+        "CKAN": "TURD-NeistAir",
+        "URL": "https://github.com/Spartwo/TURD-Sierra/releases"
+    },
+    {
+        "modRoot": "SXT/",
+        "name": "SXT Recolour",
+        "CKAN": "TURD-SXT",
+        "URL": "https://github.com/Spartwo/TURD-Sierra/releases"
+    },
+    {
+        "modRoot": "ModeratelyPlaneRelated/",
+        "name": "Moderately Plane Related Recolour",
+        "CKAN": "TURD-MPR",
+        "URL": "https://github.com/Spartwo/TURD-Sierra/releases"
+    },
+    {
+        "modRoot": "B9_Aerospace/",
+        "name": "B9 Aerospace Recolour",
+        "CKAN": "TURD-B9",
+        "URL": "https://github.com/Spartwo/TURD-Sierra/releases"
+    },
+    {
+        "modRoot": [
+            "ColdWarAerospace/",
+            "AviationCockpits/"
+        ],
+        "name": "Sierra Associated Recolour",
+        "CKAN": "",
+        "URL": "https://github.com/Spartwo/TURD-Sierra/releases"
+    },
+    {
+        "modRoot": [
+            "AoATech/",
+            "DaMichel/AeroRadial/",
+            "BonVoyage/",
+            "KerbalHacks/WrapperTank/",
+            "NEBULA/EVAHandRailsPack/",
+            "JoolianDiscovery/",
+            "KerbalEngineer/",
+            "PlanetaryBaseInc/",
+            "PhantomAerospace/",
+            "NecroBones/SeaDragon/",
+            "Benjee10_stowaway/"
+        ],
+        "name": "Project Felota Recolour",
+        "CKAN": "",
+        "URL": "https://github.com/UncleMateo/ProjectFelota"
+    },
+    {
+        "modRoot": "ExtraDockingPorts/",
+        "name": "Extra Docking Ports Recolour",
+        "CKAN": "RecolorCollection-ExtraDockingPorts",
+        "URL": "https://github.com/ZZetho/TU_ExtraDockingPorts/releases"
+    },
+    {
+        "modRoot": "MissingHistory/",
+        "name": "Missing History Recolour",
+        "CKAN": "RecolorCollection-MissingHistory",
+        "URL": "https://github.com/ZZetho/TU_MissingHistory/releases"
+    },
+    {
+        "modRoot": "NearFutureAeronautics/",
+        "name": "Near Future Aeronautics Recolour",
+        "CKAN": "RecolorCollection-NearFutureAeronautics",
+        "URL": "https://github.com/ZZetho/TU_NearFutureAero/releases"
+    },
+    {
+        "modRoot": "NearFutureLaunchVehicles/",
+        "name": "Near Future Launch Vehicles Recolour",
+        "CKAN": "RecolorCollection-NearFutureLaunchVehicles",
+        "URL": "https://github.com/ZZetho/TU_NearFutureLaunchVehicles/releases"
+    },
+    {
+        "modRoot": "NearFuturePropulsion/",
+        "name": "Near Future Propulsion Recolour",
+        "CKAN": "RecolorCollection-NearFuturePropulsion",
+        "URL": "https://github.com/ZZetho/TU_NearFuturePropulsion/releases"
+    },
+    {
+        "modRoot": "NearFutureSpacecraft/",
+        "name": "Near Future Spacecraft Recolour",
+        "CKAN": "RecolorCollection-NearFutureSpacecraft",
+        "URL": "https://github.com/ZZetho/TU_NearFutureSpacecraft/releases"
+    },
+    {
+        "modRoot": "Tantares/",
+        "name": "Tantares Recolour",
+        "CKAN": "",
+        "URL": "https://github.com/ZZetho/TU_Tantares/releases"
+    },
+    {
+        "modRoot": "Bluedog_DB/",
+        "name": "Barking Owl Bureau",
+        "CKAN": "BarkingOwl",
+        "URL": "https://github.com/Bellabong/Barking-Owl-Bureau/releases"
+    },
+    {
+        "modRoot": "RealChute/",
+        "name": "Real Chute Recolour",
+        "CKAN": "",
+        "URL": "https://github.com/UltraJohn/TURD-RealChute/releases"
+    },
+    {
+        "modRoot": "ThunderAerospace/TacLifeSupport",
+        "name": "TAC Life Support Recolour",
+        "CKAN": "",
+        "URL": "https://github.com/UltraJohn/TURD-TACLS/releases"
+    },
+    {
+        "modRoot": "KermangeddonIndustries/InlineBallutes/",
+        "name": "Inline Ballutes Recolour",
+        "CKAN": "",
+        "URL": "https://github.com/jthero3/TU_Ballute/releases"
+    },
+    {
+        "modRoot": "LShipParts/",
+        "name": "Large Boat Parts Recolour",
+        "CKAN": "",
+        "URL": "https://spacedock.info/mod/4351/Recolored%20%20Large%20Boat%20Parts%20Pack.%20"
+    },
+    {
+        "modRoot": "MagicSmokeIndustries/",
+        "name": "Infernal Robotics Recolour",
+        "CKAN": "RecolorCollection-InfernalRoboticsNext",
+        "URL": "https://spacedock.info/mod/4373/TURDconfigs%20for%20IR%20robotics"
+    },
+    {
+        "modRoot": "Mk2Expansion/",
+        "name": "Mk2 Expansion Recolour",
+        "CKAN": "",
+        "URL": "https://drive.google.com/file/d/1ptvQv52FFxTQd1NrQW5mS__ocuEXDL6k/view"
+    },
+    {
+        "modRoot": "Mk3Expansion/",
+        "name": "Mk3 Expansion Recolour",
+        "CKAN": "",
+        "URL": "https://drive.google.com/file/d/1DpPRKCPxSg2AuJUQOWkuj40aZikMOA_y/view"
+    },
+    {
+        "modRoot": "MarkIVSystem/",
+        "name": "MKIV Spaceplane System Recolour",
+        "CKAN": "",
+        "URL": "https://drive.google.com/file/d/1BISdVmXYdp8ukyCPKuoBQUKonJMzfZmY/view"
+    },
+    {
+        "modRoot": "OPT/",
+        "name": "OPT Spaceplane Recolour",
+        "CKAN": "",
+        "URL": "https://drive.google.com/file/d/1RJIi1rgDFiReD_DE43aXuXCftknazEMc/view"
+    },
+    {
+        "modRoot": "AirplanePlus/",
+        "name": "Airplane Plus Recolour",
+        "CKAN": "",
+        "URL": "https://drive.google.com/file/d/1Qw4D3txbewjYpBAi20B8qFqUOo4txPel/view"
+    },
+    {
+        "modRoot": "HabTech2/",
+        "name": "HabTech2 Recolour",
+        "CKAN": "",
+        "URL": "https://drive.google.com/file/d/1Qe9G17IYoTw7Iw3aq7UKplYIlsBdtZtz/view"
+    },
+    {
+        "modRoot": "Kerbonov/",
+        "name": "Kerbonov Recolour",
+        "CKAN": "",
+        "URL": "https://drive.google.com/file/d/1HdxQxvhEQH9_GPfrQX9-QO6sCf9T-ZPo/view"
+    },
+    {
+        "modRoot": "OpenCockpit/",
+        "name": "Open Cockpits Recolour",
+        "CKAN": "",
+        "URL": "https://drive.google.com/file/d/1vxIkxD8pd9OnhjgZch3NjvNOwyOCbI5F/view"
+    },
+    {
+        "modRoot": "DKSalvage/",
+        "name": "Structural Tubing Recolour",
+        "CKAN": "",
+        "URL": "https://drive.google.com/file/d/1inq3uHbK0Neu1Sm7mps06iyNHasybPpu/view"
     }
 ]
