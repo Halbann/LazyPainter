@@ -4,7 +4,7 @@ namespace LazyPainter.UI;
 
 public partial class IMGUI
 {
-    private const float settingsWidth = 280f;
+    private const float settingsWidth = 350f;
     private const float settingsGap = 4f;
     private const float settingsGroupSpacing = 8f;
 
@@ -48,6 +48,9 @@ public partial class IMGUI
 
         if (SettingToggle(buttonInFlight, "Toolbar button in flight"))
             ApplyFlightButton();
+
+        GUILayout.Space(settingsGroupSpacing);
+        SettingToggle(InstallHelper.fetchRegistry, "Let the registry update from Github");
 
         GUILayout.EndVertical();
     }

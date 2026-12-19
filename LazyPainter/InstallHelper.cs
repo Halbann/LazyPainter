@@ -24,6 +24,7 @@ public class InstallHelper : MonoBehaviour
     private static readonly HashSet<string> remindLater = [];
     private static readonly HashSet<string> dismissedPermanently = [];
     public static readonly Setting<string> dismissedConcatStr = "";
+    public static readonly Setting<bool> fetchRegistry = false;
 
     // Paths.
     private static string pluginData;
@@ -176,15 +177,19 @@ public class InstallHelper : MonoBehaviour
 
         // Try remote first
         bool remoteSuccess = false;
-        using (UnityWebRequest req = UnityWebRequest.Get(registryURL))
+
+        if (fetchRegistry)
         {
-            yield return req.SendWebRequest();
-            if (req.isNetworkError || req.isHttpError)
-                Debug.LogWarning($"[LazyPainter]: Failed to fetch remote mod data: {req.error}. Falling back to local.");
-            else
+            using (UnityWebRequest req = UnityWebRequest.Get(registryURL))
             {
-                json = req.downloadHandler.text;
-                remoteSuccess = true;
+                yield return req.SendWebRequest();
+                if (req.isNetworkError || req.isHttpError)
+                    Debug.LogWarning($"[LazyPainter]: Failed to fetch remote mod data: {req.error}. Falling back to local.");
+                else
+                {
+                    json = req.downloadHandler.text;
+                    remoteSuccess = true;
+                }
             }
         }
 
