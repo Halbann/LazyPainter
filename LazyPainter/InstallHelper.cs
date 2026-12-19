@@ -33,6 +33,7 @@ public class InstallHelper : MonoBehaviour
     public class PaintMaskMod
     {
         public List<string> modRoots;
+        public HashSet<string> parts;
         public string name;
         public string CKAN;
         public string URL;
@@ -70,7 +71,7 @@ public class InstallHelper : MonoBehaviour
         if (!TryGetModelPath(part, out string modelPath))
             return;
 
-        if (!TryGetModIdentifier(modelPath, out PaintMaskMod mod))
+        if (!TryGetModIdentifier(part, modelPath, out PaintMaskMod mod))
         {
             if (modelPath.StartsWith("ReStockPBR/") || modelPath.StartsWith("ReStockPlusPBR/"))
                 Warn("This RestockPBR part must be painted with Technicolor.");
@@ -123,19 +124,41 @@ public class InstallHelper : MonoBehaviour
         return false;
     }
 
-    private bool TryGetModIdentifier(string modelPath, out PaintMaskMod recolourMod)
+    private bool TryGetModIdentifier(Part part, string modelPath, out PaintMaskMod recolourMod)
     {
-        foreach (var recolour in recolours)
-            foreach (var root in recolour.modRoots)
+        string partName = part.partInfo.name.Replace('.', '_');
+
+        foreach (PaintMaskMod recolour in recolours)
+        {
+            if (recolour.parts != null && recolour.parts.Contains(partName))
             {
-                if (modelPath.StartsWith(root, StringComparison.OrdinalIgnoreCase))
-                {
-                    recolourMod = recolour;
-                    return true;
-                }
+                recolourMod = recolour;
+
+                return true;
             }
+        }
+
+        foreach (PaintMaskMod recolour in recolours)
+        {
+            if (recolour.parts == null && HasRootFor(recolour, modelPath))
+            {
+                recolourMod = recolour;
+
+                return true;
+            }
+        }
 
         recolourMod = null;
+
+        return false;
+    }
+
+    private static bool HasRootFor(PaintMaskMod recolour, string modelPath)
+    {
+        foreach (string root in recolour.modRoots)
+            if (modelPath.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                return true;
+
         return false;
     }
 
@@ -202,20 +225,24 @@ public class InstallHelper : MonoBehaviour
         {
             if (item is not Dictionary<string, object> obj) continue;
 
-            List<string> modRoots = ParseStringOrArray(obj, "modRoot");
+            List<string> modRoots = ParseStringOrArray(obj, "modRoot") ?? [];
+            List<string> partNames = ParseStringOrArray(obj, "parts");
             string name    = ParseString(obj, "name");
             string ckanId  = ParseString(obj, "CKAN");
             string url     = ParseString(obj, "URL");
 
-            if (modRoots == null || modRoots.Count < 1 || string.IsNullOrEmpty(name))
+            bool hasParts = partNames != null && partNames.Count > 0;
+
+            if ((modRoots.Count < 1 && !hasParts) || string.IsNullOrEmpty(name))
             {
-                Debug.LogWarning("[LazyPainter]: Skipping mod data entry with missing modRoot or name.");
+                Debug.LogWarning("[LazyPainter]: Skipping mod data entry with missing modRoot, parts or name.");
                 continue;
             }
 
             result.Add(new PaintMaskMod
             {
                 modRoots = modRoots,
+                parts = hasParts ? [.. partNames] : null,
                 name = name,
                 CKAN = ckanId ?? "",
                 URL = url ?? ""
