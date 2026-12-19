@@ -89,17 +89,6 @@
         "URL": "https://github.com/Spartwo/TURD-Sierra/releases"
     },
     {
-        "modRoot": [
-            "AoATech/",
-            "DaMichel/AeroRadial/",
-            "BonVoyage/",
-            "NEBULA/EVAHandRailsPack/",
-            "JoolianDiscovery/",
-            "KerbalEngineer/",
-            "PlanetaryBaseInc/",
-            "NecroBones/SeaDragon/",
-            "Benjee10_stowaway/"
-        ],
         "parts": [
             "AoA_BroncoCpit", "AoA_cobraCockpit", "AoA_droneThree", "AoA_droneTwo", "AoA_falkenDroneS",
             "AoA_falkenTwo", "AoA_FlyPit", "AoA_Hornet", "AoA_Mk22Vector", "AoA_PAKFA", "AoA_Rafale",
@@ -234,7 +223,6 @@
         "URL": "https://spacedock.info/mod/4351/Recolored%20%20Large%20Boat%20Parts%20Pack.%20"
     },
     {
-        "modRoot": "MagicSmokeIndustries/",
         "parts": [
             "IR_Adapter_0625ToTrussLarge", "IR_Adapter_0625ToTrussSmall", "IR_Adapter_0625ToTubeLarge",
             "IR_Adapter_TrussLargeToTrussSmall", "IR_Adapter_TrussLargeToTubeLarge",
