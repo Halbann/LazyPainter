@@ -2,7 +2,7 @@
     {
         "modRoot": "ReStock/",
         "name": "Restock Recolour",
-        "CKAN": "",
+        "CKAN": "RestockRecolour",
         "URL": "https://spacedock.info/mod/3748/Restock%20Recolour"
     },
     {
@@ -274,8 +274,8 @@
     {
         "modRoot": "OPT/",
         "name": "OPT Spaceplane Recolour",
-        "CKAN": "",
-        "URL": "https://drive.google.com/file/d/1RJIi1rgDFiReD_DE43aXuXCftknazEMc/view"
+        "CKAN": "TURD-OPT",
+        "URL": "https://github.com/KerbalPowers/TURD-OPT/releases"
     },
     {
         "modRoot": "AirplanePlus/",
